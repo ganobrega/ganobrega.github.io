@@ -67,10 +67,10 @@ Em São Paulo, Brasil.
 en: In São Paulo, Brazil.
 es: En São Paulo, Brasil.
 
-### Ele vai se mudar? Mudança, Europa, Itália, Irlanda, relocation, moving, mudarse, trabalhar fora, exterior, visto, estudante, onde quer trabalhar, preferência
-O Gabriel está em fase de transição para a Europa e avalia dois caminhos: tirar a cidadania italiana, morar cerca de 2 anos na Itália e depois ir para a Irlanda, ou ir direto para a Irlanda com visto de estudante. A preferência dele é trabalhar na Irlanda ou em países europeus próximos.
-en: Gabriel is in the middle of a move to Europe and is weighing two paths: getting his Italian citizenship, living in Italy for about 2 years and then moving to Ireland, or going straight to Ireland on a student visa. He prefers to work in Ireland or nearby European countries.
-es: Gabriel está en transición hacia Europa y evalúa dos caminos: obtener la ciudadanía italiana, vivir unos 2 años en Italia y después ir a Irlanda, o ir directo a Irlanda con visa de estudiante. Prefiere trabajar en Irlanda o en países europeos cercanos.
+### Ele vai se mudar? Mudança, Europa, Irlanda, relocation, moving, mudarse, trabalhar fora, exterior, onde quer morar, onde quer trabalhar, preferência
+O Gabriel pretende morar na Irlanda ou em países europeus próximos.
+en: Gabriel plans to live in Ireland or nearby European countries.
+es: Gabriel pretende vivir en Irlanda o en países europeos cercanos.
 
 ### Ele trabalha com e-commerce? VTEX, headless, lojas virtuais
 Sim. É uma das especialidades dele: trabalhou em e-commerces de grande escala como Carrefour, Sam's Club e Suvinil, incluindo lojas headless na VTEX com Next.js e VTEX FastStore.

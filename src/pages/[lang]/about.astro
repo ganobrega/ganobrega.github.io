@@ -1,5 +1,5 @@
 ---
-import about, { clients } from '../../data/about';
+import about, { clients, skillYears } from '../../data/about';
 import { cases } from '../../data/projects';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { phone } from '../../lib/contact';
@@ -9,10 +9,17 @@ const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = abo
 const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
 const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
 const labels = ({
-  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
-  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
-  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
+  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
+  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
+  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', year: 'año', years: 'años', otherSkills: 'también uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
+// Competências com os anos contados pelos empregos; as que não aparecem em nenhuma stack ficam sem barra.
+const skillRows = skillYears(me.jobs, me.skills);
+const ranked = skillRows.filter((s) => s.years > 0);
+const unranked = skillRows.filter((s) => s.years === 0);
+const maxYears = Math.max(...ranked.map((s) => s.years));
+const yearsFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const yearsLabel = (y: number) => `${yearsFmt.format(y)} ${y < 2 ? labels.year : labels.years}`;
 // Anos de mercado: do primeiro emprego (o mais antigo em jobs) até a data do build.
 const firstStart = me.jobs.map((j) => j.start).sort()[0];
 const [fy, fm] = firstStart.split('-').map(Number);
@@ -148,9 +155,25 @@ const links = [
           <span class="font-mono text-xs text-base-content/40">({me.skills.length})</span>
         </summary>
         <div class="collapse-content px-0">
-        <ul class="flex flex-wrap gap-2">
-          {me.skills.map((s) => <li class="badge badge-outline font-mono transition hover:badge-primary badge-md">{s}</li>)}
+        <ul class="space-y-2.5">
+          {ranked.map((s) => (
+            <li class="group grid grid-cols-[8.5rem_1fr_4.5rem] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_5rem]">
+              <span class="truncate font-mono transition group-hover:text-primary">{s.name}</span>
+              <span class="h-1.5 overflow-hidden rounded-full bg-base-content/10" aria-hidden="true">
+                <span class="block h-full rounded-full bg-base-content/60 transition group-hover:bg-primary" style={`width: ${(s.years / maxYears) * 100}%`}></span>
+              </span>
+              <span class="text-right font-mono text-xs text-base-content/60">{yearsLabel(s.years)}</span>
+            </li>
+          ))}
         </ul>
+        {unranked.length > 0 && (
+          <>
+            <p class="mt-6 mb-3 font-mono text-xs text-base-content/50">{labels.otherSkills}</p>
+            <ul class="flex flex-wrap gap-2">
+              {unranked.map((s) => <li class="badge badge-outline font-mono transition hover:badge-primary badge-md">{s.name}</li>)}
+            </ul>
+          </>
+        )}
         </div>
       </details>
 
