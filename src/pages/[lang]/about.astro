@@ -1,5 +1,5 @@
 ---
-import about, { age, clients, skillYears } from '../../data/about';
+import about, { age, career, clients, skillYears } from '../../data/about';
 import likes from '../../data/likes';
 import { cases } from '../../data/projects';
 import BusinessCard from '../../components/BusinessCard.astro';
@@ -23,11 +23,7 @@ const unranked = skillRows.filter((s) => s.years === 0);
 const maxYears = Math.max(...ranked.map((s) => s.years));
 const yearsFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 const yearsLabel = (y: number) => `${yearsFmt.format(y)} ${y < 2 ? labels.year : labels.years}`;
-// Anos de mercado: do primeiro emprego (o mais antigo em jobs) até a data do build.
-const firstStart = me.jobs.map((j) => j.start).sort()[0];
-const [fy, fm] = firstStart.split('-').map(Number);
-const now = new Date();
-const yearsInMarket = Math.floor((now.getFullYear() * 12 + now.getMonth() + 1 - (fy * 12 + fm)) / 12);
+const { since: fy, years: yearsInMarket } = career(me.jobs);
 const xp = ({
   'pt-br': { unit: yearsInMarket === 1 ? 'ano de mercado' : 'anos de mercado', since: `desde ${fy}, em ${me.jobs.length} empresas`, clients: 'clientes e marcas', clientsSub: 'de varejo, beleza, saúde, mídia e educação' },
   en: { unit: yearsInMarket === 1 ? 'year in the industry' : 'years in the industry', since: `since ${fy}, across ${me.jobs.length} companies`, clients: 'clients and brands', clientsSub: 'in retail, beauty, health, media, and education' },
@@ -46,14 +42,18 @@ const pages = [
   { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]' },
   { label: likes[locale].title, href: localPath(locale, 'likes'), icon: 'icon-[lucide--heart]' },
 ];
+const shareLabel = { 'pt-br': 'Compartilhar', en: 'Share', es: 'Compartir' }[locale];
 ---
 <BaseLayout title={t.aboutTitle} description={me.bio[0]}>
   <section class="page-section page-shell grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
     <div class="space-y-6 lg:self-start lg:[@media(min-height:62rem)]:sticky lg:[@media(min-height:62rem)]:top-24">
-      <BusinessCard locale={locale} class="size-40 sm:size-48">
-        <span class="absolute inset-0 translate-x-2 translate-y-2 rounded-full bg-primary" aria-hidden="true"></span>
-        <img class="relative size-full rounded-full border-2 border-base-content object-cover" src="/images/gabriel.jpg" alt="" width="640" height="640" loading="eager" decoding="async" />
-      </BusinessCard>
+      <div class="relative size-40 sm:size-48">
+        <BusinessCard locale={locale} class="size-full">
+          <span class="absolute inset-0 translate-x-2 translate-y-2 rounded-full bg-primary" aria-hidden="true"></span>
+          <img class="relative size-full rounded-full border-2 border-base-content object-cover" src="/images/gabriel.jpg" alt="" width="640" height="640" loading="eager" decoding="async" />
+        </BusinessCard>
+        <a class="absolute -top-1 -right-2 grid size-9 place-items-center rounded-full bg-base-content text-base-100 ring-4 ring-base-100 transition hover:bg-primary hover:text-primary-content" href={`/share/?lang=${locale}`} aria-label={shareLabel} title={shareLabel}><span class="icon-[lucide--share-2] size-4.5" aria-hidden="true"></span></a>
+      </div>
       <p class="kicker"><span class="kicker-index">$</span> whoami</p>
       <h1 class="section-title">{t.aboutTitle}</h1>
       <dl class="slab space-y-3 p-5 font-mono text-sm">

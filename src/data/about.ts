@@ -24,6 +24,12 @@ const skills = [
   'CI/CD', 'Jest', 'Playwright', 'DataDog', 'Dynatrace', 'Grafana', 'Git', 'Jira',
 ];
 
+/** Anos de mercado e o ano de início: do primeiro emprego (o mais antigo em `jobs`) até a data do build. */
+export function career(jobs: Job[], now = new Date()) {
+  const [since, month] = jobs.map((j) => j.start).sort()[0].split('-').map(Number);
+  return { since, years: Math.floor((now.getFullYear() * 12 + now.getMonth() + 1 - (since * 12 + month)) / 12) };
+}
+
 /**
  * Anos de experiência em cada competência, contados pelos empregos: soma os períodos dos empregos
  * cuja `stack` cita a competência (também com versão, como "Drupal 8"), sem contar duas vezes os meses

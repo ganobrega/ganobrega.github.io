@@ -117,7 +117,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
           {links.map((link) => <a class:list={['btn btn-ghost btn-sm font-mono font-normal', isActive(link) && 'btn-active text-primary']} href={link.href} aria-current={isActive(link) ? 'page' : undefined}><span class="text-base-content/35">/</span>{link.label}</a>)}
         </nav>
         <div class="navbar-end gap-1">
-          <button class="btn btn-ghost btn-sm btn-circle text-primary" type="button" popovertarget="chat-popover" aria-label={chatT.open} title={chatT.open}>
+          <button class="btn btn-ghost btn-sm btn-circle text-primary max-sm:hidden" type="button" popovertarget="chat-popover" aria-label={chatT.open} title={chatT.open}>
             <span class="icon-[lucide--zap] size-[1.1rem]" aria-hidden="true"></span>
           </button>
           <nav class="join" aria-label={t.language}>
@@ -142,9 +142,16 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     {!bare && <div id="chat-popover" popover class="chat-popover slab overflow-hidden p-0" aria-label={chatT.title}>
       <ChatBot client:idle knowledge={knowledge} locale={locale} labels={chatT} />
     </div>}
+    {/* Em telas pequenas, o chat sai do cabeçalho e vira um botão flutuante (fab do daisyUI). */}
+    {!bare && <div class="chat-fab fab z-30 sm:hidden print:hidden">
+      <button class="btn btn-lg btn-circle btn-primary" type="button" popovertarget="chat-popover" aria-label={chatT.open} title={chatT.open}>
+        <span class="when-closed icon-[lucide--zap] size-6" aria-hidden="true"></span>
+        <span class="when-open icon-[lucide--x] size-6" aria-hidden="true"></span>
+      </button>
+    </div>}
     <main id="content"><slot /></main>
     {!bare && <SectionNav />}
-    {!bare && <footer class="mt-24 border-t border-base-300">
+    {!bare && <footer class="mt-24 border-t border-base-300 max-sm:pb-20">
       <div class="page-shell grid gap-12 py-14 lg:grid-cols-[1.2fr_1fr]">
         <div class="space-y-4">
           <p class="text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">{t.footerCta}</p>

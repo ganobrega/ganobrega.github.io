@@ -34,16 +34,16 @@
 </script>
 
 <section class="slab relative mx-auto mb-6 flex w-full max-w-[210mm] flex-wrap items-center justify-between gap-3 px-5 py-4 print:hidden">
-  <div class="min-w-0 flex-1">
+  <div class="min-w-0 max-sm:w-full sm:flex-1">
     <h2 class="font-mono text-sm font-semibold"><span class="text-primary">$</span> {labels.title}</h2>
     <p class="mt-0.5 text-sm text-base-content/60">{labels.subtitle}</p>
   </div>
-  <div class="flex shrink-0 flex-wrap gap-2">
-    <button type="button" class="btn btn-sm btn-outline" aria-pressed={dimmed} on:click={toggleDim}>
+  <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0">
+    <button type="button" class="btn btn-sm btn-outline max-sm:px-2" aria-pressed={dimmed} on:click={toggleDim}>
       {#if dimmed}<span class="icon-[lucide--sun] size-4" aria-hidden="true"></span>{labels.undim}{:else}<span class="icon-[lucide--sun-dim] size-4" aria-hidden="true"></span>{labels.dim}{/if}
     </button>
-    <button type="button" class="btn btn-sm btn-outline" on:click={copy}><span class="icon-[lucide--copy] size-4" aria-hidden="true"></span>{labels.copy}</button>
-    <button type="button" class="btn btn-sm btn-primary" on:click={() => window.print()}><span class="icon-[lucide--printer] size-4" aria-hidden="true"></span>{labels.print}</button>
+    <button type="button" class="btn btn-sm btn-outline max-sm:px-2" on:click={copy}><span class="icon-[lucide--copy] size-4" aria-hidden="true"></span>{labels.copy}</button>
+    <button type="button" class="btn btn-sm btn-primary max-sm:order-first max-sm:col-span-2" on:click={() => window.print()}><span class="icon-[lucide--printer] size-4" aria-hidden="true"></span>{labels.print}</button>
   </div>
   {#if state !== 'idle'}
     <p class="w-full font-mono text-xs" class:text-success={state === 'success'} class:text-error={state === 'error'} role="status">

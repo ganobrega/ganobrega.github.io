@@ -256,8 +256,16 @@
 }
 .chat-popover:popover-open { display: block; }
 .chat-popover::backdrop { background: transparent; }
-@media (max-width: 640px) {
-  .chat-popover { inset: 4.25rem 0.5rem auto 0.5rem; width: auto; }
+.chat-fab { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.chat-fab .when-open, body:has(.chat-popover:popover-open) .chat-fab .when-closed { display: none; }
+body:has(.chat-popover:popover-open) .chat-fab .when-open { display: inline-block; }
+/* Abaixo de sm, abre por cima do botão flutuante, que continua à mostra para fechar. */
+@media (width < 40rem) {
+  .chat-popover {
+    inset: auto 0.5rem calc(5.25rem + env(safe-area-inset-bottom)) 0.5rem;
+    width: auto;
+    height: min(34rem, calc(100dvh - 6.5rem - env(safe-area-inset-bottom)));
+  }
 }
 @media print { .chat-popover { display: none !important; } }
 
