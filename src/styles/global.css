@@ -215,3 +215,8 @@
   .chat-popover { inset: 4.25rem 0.5rem auto 0.5rem; width: auto; }
 }
 @media print { .chat-popover { display: none !important; } }
+
+@media screen {
+  .resume-sheet { transition: filter 0.2s ease; }
+  .resume-sheet.is-dimmed { filter: brightness(0.72) sepia(0.12); }
+}

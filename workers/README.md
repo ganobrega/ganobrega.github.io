@@ -13,6 +13,8 @@ pnpm --filter @ganobrega/api deploy
 pnpm api:deploy        # atalho definido no package.json da raiz
 ```
 
-O Wrangler roda via `pnpm dlx`, então não pesa no `node_modules` do site. Nada aqui entra no build do Astro.
+O Wrangler é dependência de desenvolvimento de cada worker, com a versão fixa no lockfile. O deploy do site instala só o site, então ele não pesa lá. Nada aqui entra no build do Astro.
 
 Código usado também pelo site fica em [`packages/`](../packages/).
+
+O site encontra a API pela variável `PUBLIC_API_URL` (a URL do worker). No GitHub, crie essa variável em *Settings → Secrets and variables → Actions → Variables*; o deploy já a repassa para o build. Localmente, coloque `PUBLIC_API_URL=...` num `.env` na raiz. Sem ela, o formulário de contato abre o WhatsApp.

@@ -1,8 +1,27 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   export let text: string;
-  export let labels: { title: string; subtitle: string; copy: string; print: string; copied: string; failed: string };
+  export let labels: { title: string; subtitle: string; copy: string; print: string; dim: string; undim: string; copied: string; failed: string };
 
   let state: 'idle' | 'success' | 'error' = 'idle';
+  let dimmed = false;
+
+  function applyDim() {
+    document.querySelector('.resume-sheet')?.classList.toggle('is-dimmed', dimmed);
+  }
+
+  function toggleDim() {
+    dimmed = !dimmed;
+    localStorage.setItem('resume-dim', dimmed ? '1' : '0');
+    applyDim();
+  }
+
+  onMount(() => {
+    const saved = localStorage.getItem('resume-dim');
+    dimmed = saved === null ? document.documentElement.dataset.theme === 'tinta' : saved === '1';
+    applyDim();
+  });
 
   async function copy() {
     try {
@@ -20,6 +39,9 @@
     <p class="mt-0.5 text-sm text-base-content/60">{labels.subtitle}</p>
   </div>
   <div class="flex shrink-0 flex-wrap gap-2">
+    <button type="button" class="btn btn-sm btn-outline" aria-pressed={dimmed} on:click={toggleDim}>
+      {#if dimmed}<span class="icon-[lucide--sun] size-4" aria-hidden="true"></span>{labels.undim}{:else}<span class="icon-[lucide--sun-dim] size-4" aria-hidden="true"></span>{labels.dim}{/if}
+    </button>
     <button type="button" class="btn btn-sm btn-outline" on:click={copy}><span class="icon-[lucide--copy] size-4" aria-hidden="true"></span>{labels.copy}</button>
     <button type="button" class="btn btn-sm btn-primary" on:click={() => window.print()}><span class="icon-[lucide--printer] size-4" aria-hidden="true"></span>{labels.print}</button>
   </div>

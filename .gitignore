@@ -10,3 +10,5 @@ drafts/
 # Wrangler (workers/)
 .wrangler/
 .dev.vars
+.env
+.env.*

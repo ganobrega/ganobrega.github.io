@@ -29,10 +29,11 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
         <p class="kicker"><span class="kicker-index">●</span> {t.intro}</p>
         <h1 class="text-7xl leading-[.85] font-extrabold tracking-[-0.06em] sm:text-8xl lg:text-[8.5rem]">Gabriel<br /><span class="marker">Nobrega</span><span class="text-primary">.</span></h1>
         <p class="max-w-xl text-xl leading-snug text-base-content/75 sm:text-2xl">{t.lead}</p>
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a class="btn btn-primary btn-lg" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost btn-lg font-mono text-base" href={localPath(locale, 'posts')}>/{t.writing.toLowerCase()}</a>
-        </div>
+        <ul class="flex flex-col items-start gap-2 pt-2 text-xl font-bold sm:text-2xl">
+          <li><a class="link link-primary link-hover" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a></li>
+          <li><a class="link link-hover" href={localPath(locale, 'about')}>{({ 'pt-br': 'Sobre mim', en: 'About me', es: 'Sobre mí' })[locale]} <span aria-hidden="true">→</span></a></li>
+          <li><a class="link link-hover" href={localPath(locale, 'posts')}>{t.writing} <span aria-hidden="true">→</span></a></li>
+        </ul>
       </div>
 
       <figure class="slab w-full max-w-md justify-self-start overflow-hidden lg:justify-self-end" aria-label="whoami">

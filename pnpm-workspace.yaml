@@ -18,3 +18,4 @@ engineStrict: true
 # Pacotes com script de instalação permitido.
 allowBuilds:
   esbuild: true
+  workerd: true

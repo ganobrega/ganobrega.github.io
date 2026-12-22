@@ -9,9 +9,9 @@ const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = abo
 const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
 const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
 const labels = ({
-  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', linkedin: 'Ver perfil no LinkedIn', resume: 'Currículo para impressão' },
-  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', linkedin: 'View LinkedIn profile', resume: 'Printable resume' },
-  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', linkedin: 'Ver perfil en LinkedIn', resume: 'Currículum para imprimir' },
+  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
+  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
+  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 // Anos de mercado: do primeiro emprego (o mais antigo em jobs) até a data do build.
 const firstStart = me.jobs.map((j) => j.start).sort()[0];
@@ -26,10 +26,9 @@ const xp = ({
 const caseFor = (company: string) => cases[locale].find((c) => c.company === company);
 const links = [
   { label: t.talkWhatsapp, href: phone.whatsapp, icon: 'icon-[simple-icons--whatsapp]', primary: true, external: true },
-  { label: labels.linkedin, href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]', external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]', external: true },
   { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]', external: true },
-  { label: 'Medium', href: 'https://medium.com/@ganobrega', icon: 'icon-[simple-icons--medium]', external: true },
-  { label: 'X (@ganobr)', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]', external: true },
+  { label: 'X', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]', external: true },
   { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]', external: false },
 ];
 ---

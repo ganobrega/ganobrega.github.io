@@ -22,6 +22,7 @@ const links = [
   { href: localPath(locale, 'contents'), label: t.contents.toLowerCase(), also: [localPath(locale, 'posts')] },
   { href: localPath(locale, 'about'), label: t.about.toLowerCase() },
   { href: localPath(locale, 'stats'), label: 'stats' },
+  { href: localPath(locale, 'contact'), label: ({ 'pt-br': 'contato', en: 'contact', es: 'contacto' })[locale] },
 ];
 const isActive = (link: { href: string; also?: string[] }) => [link.href, ...(link.also ?? [])].some((href) => current.startsWith(href));
 const person = {
@@ -37,9 +38,9 @@ const person = {
   sameAs: ['https://github.com/ganobrega', 'https://www.linkedin.com/in/gabriel-nobrega/', 'https://medium.com/@ganobrega', 'https://x.com/ganobr'],
 };
 const groupTitles = ({
-  'pt-br': { profiles: 'perfis', company: 'empresa', site: 'site', resume: 'currículo' },
-  en: { profiles: 'profiles', company: 'company', site: 'site', resume: 'resume' },
-  es: { profiles: 'perfiles', company: 'empresa', site: 'sitio', resume: 'currículum' },
+  'pt-br': { profiles: 'perfis', company: 'empresa', site: 'site', resume: 'currículo', contact: 'contato' },
+  en: { profiles: 'profiles', company: 'company', site: 'site', resume: 'resume', contact: 'contact' },
+  es: { profiles: 'perfiles', company: 'empresa', site: 'sitio', resume: 'currículum', contact: 'contacto' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 type FooterLink = { href: string; label: string; icon: string; rel?: string };
 const footerGroups: { title: string; links: FooterLink[] }[] = [
@@ -54,6 +55,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     { href: 'https://nobrega.tech', label: 'nobrega.tech', icon: 'icon-[lucide--briefcase-business]', rel: 'noopener' },
   ] },
   { title: groupTitles.site, links: [
+    { href: localPath(locale, 'contact'), label: groupTitles.contact, icon: 'icon-[lucide--message-circle]' },
     { href: localPath(locale, 'resume'), label: groupTitles.resume, icon: 'icon-[lucide--file-text]' },
     { href: localPath(locale, 'stats'), label: 'stats', icon: 'icon-[lucide--chart-no-axes-column]' },
     { href: '/feed.xml', label: 'rss', icon: 'icon-[lucide--rss]' },

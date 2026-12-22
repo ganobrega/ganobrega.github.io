@@ -6,7 +6,7 @@ export type Visitor = { ip: string; userAgent: string };
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
 
-function today(): string {
+export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -28,16 +28,22 @@ export function createVisitorService(db: Db) {
     return row!.salt;
   }
 
+  async function dailyHash(visitor: Visitor, scope: string): Promise<string> {
+    const salt = await dailySalt(today());
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${visitor.ip}|${visitor.userAgent}|${scope}`));
+    return hex(digest);
+  }
+
   return {
+    dailyHash,
+
     isBot(visitor: Visitor): boolean {
       return BOT.test(visitor.userAgent);
     },
 
     async isNewVisit(visitor: Visitor, path: string): Promise<boolean> {
-      const day = today();
-      const salt = await dailySalt(day);
-      const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${visitor.ip}|${visitor.userAgent}|${path}`)));
-      const inserted = await db.insert(viewHits).values({ hash, day }).onConflictDoNothing().returning({ hash: viewHits.hash }).get();
+      const hash = await dailyHash(visitor, `views:${path}`);
+      const inserted = await db.insert(viewHits).values({ hash, day: today() }).onConflictDoNothing().returning({ hash: viewHits.hash }).get();
       return inserted !== undefined;
     },
 

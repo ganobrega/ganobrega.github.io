@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { locales, type Locale } from '../../lib/i18n';
+import { phone } from '../../lib/contact';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+
+const locale = Astro.params.lang as Locale;
+
+const l = ({
+  'pt-br': {
+    title: 'Contato', kicker: 'contato', heading: 'Vamos conversar',
+    lead: 'Projeto de front-end ou e-commerce, uma vaga ou só uma troca de ideias: me mande uma mensagem por aqui.',
+    formTitle: 'Escreva sua mensagem', formLead: 'A mensagem chega direto para mim. Guardo seu nome, seu contato e o texto só para responder, e apago quando você pedir.',
+    name: 'Seu nome', reply: 'Como posso te responder?', replyPlaceholder: 'E-mail, LinkedIn, telefone…', subject: 'Assunto', message: 'Mensagem', messagePlaceholder: 'Conte um pouco sobre o que você precisa…', send: 'Enviar mensagem', sending: 'Enviando…',
+    sent: 'Mensagem enviada! Respondo pelo contato que você deixou.', invalid: 'Confira os campos: a mensagem precisa ter pelo menos 10 caracteres.', limited: 'Você já enviou várias mensagens hoje. Tente de novo amanhã.', failed: 'Não consegui enviar agora. Tente de novo em instantes.',
+    subjects: { project: 'Projeto', job: 'Vaga ou oportunidade', consulting: 'Consultoria', other: 'Outro assunto' },
+    greeting: 'Olá, Gabriel! Sou', about: 'Assunto',
+    channels: 'outros canais', details: 'detalhes', location: 'São Paulo, Brasil (UTC−3)', languages: 'Português, inglês e espanhol', work: 'Remoto ou híbrido',
+  },
+  en: {
+    title: 'Contact', kicker: 'contact', heading: "Let's talk",
+    lead: 'A front-end or e-commerce project, a job opening, or just an exchange of ideas: send me a message right here.',
+    formTitle: 'Write your message', formLead: 'Your message comes straight to me. I keep your name, your contact, and the text only to reply, and I delete them whenever you ask.',
+    name: 'Your name', reply: 'How can I reply to you?', replyPlaceholder: 'Email, LinkedIn, phone…', subject: 'Subject', message: 'Message', messagePlaceholder: 'Tell me a bit about what you need…', send: 'Send message', sending: 'Sending…',
+    sent: 'Message sent! I will reply through the contact you left.', invalid: 'Please check the fields: the message needs at least 10 characters.', limited: 'You have already sent several messages today. Please try again tomorrow.', failed: 'I could not send it right now. Please try again in a moment.',
+    subjects: { project: 'Project', job: 'Job or opportunity', consulting: 'Consulting', other: 'Something else' },
+    greeting: 'Hi, Gabriel! I am', about: 'Subject',
+    channels: 'other channels', details: 'details', location: 'São Paulo, Brazil (UTC−3)', languages: 'Portuguese, English, and Spanish', work: 'Remote or hybrid',
+  },
+  es: {
+    title: 'Contacto', kicker: 'contacto', heading: 'Hablemos',
+    lead: 'Un proyecto de front-end o e-commerce, una vacante o solo un intercambio de ideas: envíame un mensaje por aquí.',
+    formTitle: 'Escribe tu mensaje', formLead: 'El mensaje me llega directo. Guardo tu nombre, tu contacto y el texto solo para responder, y los borro cuando me lo pidas.',
+    name: 'Tu nombre', reply: '¿Cómo te respondo?', replyPlaceholder: 'Correo, LinkedIn, teléfono…', subject: 'Asunto', message: 'Mensaje', messagePlaceholder: 'Cuéntame un poco sobre lo que necesitas…', send: 'Enviar mensaje', sending: 'Enviando…',
+    sent: '¡Mensaje enviado! Te respondo por el contacto que dejaste.', invalid: 'Revisa los campos: el mensaje necesita al menos 10 caracteres.', limited: 'Ya enviaste varios mensajes hoy. Inténtalo de nuevo mañana.', failed: 'No pude enviarlo ahora. Inténtalo de nuevo en un momento.',
+    subjects: { project: 'Proyecto', job: 'Vacante u oportunidad', consulting: 'Consultoría', other: 'Otro asunto' },
+    greeting: '¡Hola, Gabriel! Soy', about: 'Asunto',
+    channels: 'otros canales', details: 'detalles', location: 'São Paulo, Brasil (UTC−3)', languages: 'Portugués, inglés y español', work: 'Remoto o híbrido',
+  },
+} satisfies Record<Locale, Record<string, unknown>>)[locale];
+
+const api = import.meta.env.PUBLIC_API_URL?.replace(/\/$/, '');
+const messages = { sent: l.sent, invalid: l.invalid, rate_limited: l.limited, failed: l.failed, sending: l.sending, send: l.send };
+
+const channels = [
+  { label: 'WhatsApp', value: phone.display, href: phone.whatsapp, icon: 'icon-[simple-icons--whatsapp]' },
+  { label: 'LinkedIn', value: '/in/gabriel-nobrega', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]' },
+  { label: 'GitHub', value: '/ganobrega', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]' },
+  { label: 'X', value: '@ganobr', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]' },
+];
+---
+<BaseLayout title={l.title} description={l.lead}>
+  <div class="page-shell py-16 sm:py-24">
+    <header class="mb-14 max-w-3xl">
+      <p class="kicker mb-4"><span class="kicker-index">$</span> {l.kicker}</p>
+      <h1 class="section-title">{l.heading}<span class="text-primary">.</span></h1>
+      <p class="mt-6 text-xl leading-snug text-base-content/75">{l.lead}</p>
+    </header>
+
+    <div class="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <form id="contact-form" class="slab grid gap-5 p-6 sm:p-8" data-api={api} data-whatsapp={phone.whatsapp} data-greeting={l.greeting} data-about={l.about} data-messages={JSON.stringify(messages)} data-locale={locale}>
+        <div>
+          <h2 class="text-2xl font-bold">{l.formTitle}</h2>
+          <p class="mt-1 text-sm text-base-content/60">{l.formLead}</p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="grid gap-1.5">
+            <span class="font-mono text-xs uppercase text-base-content/60">{l.name}</span>
+            <input name="name" class="input w-full" autocomplete="name" required maxlength="80" />
+          </label>
+          <label class="grid gap-1.5">
+            <span class="font-mono text-xs uppercase text-base-content/60">{l.reply}</span>
+            <input name="reply" class="input w-full" placeholder={l.replyPlaceholder} required minlength="3" maxlength="120" />
+          </label>
+        </div>
+        <label class="grid gap-1.5">
+          <span class="font-mono text-xs uppercase text-base-content/60">{l.subject}</span>
+          <select name="subject" class="select w-full">
+            {Object.entries(l.subjects).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label class="grid gap-1.5">
+          <span class="font-mono text-xs uppercase text-base-content/60">{l.message}</span>
+          <textarea name="message" class="textarea min-h-36 w-full" placeholder={l.messagePlaceholder} required minlength="10" maxlength="1500"></textarea>
+        </label>
+        <label class="hidden" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <span class="icon-[lucide--send] size-5" aria-hidden="true"></span><span data-label>{messages.send}</span>
+          </button>
+          <p class="text-sm" data-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <aside class="grid content-start gap-10">
+        <section>
+          <h2 class="kicker mb-4">{l.channels}</h2>
+          <ul class="border-t border-base-content/80">
+            {channels.map((c) => (
+              <li class="border-b border-base-content/15">
+                <a class="group flex items-center gap-4 py-4" href={c.href} target="_blank" rel="me noopener">
+                  <span class:list={[c.icon, 'size-5 shrink-0']} aria-hidden="true"></span>
+                  <span class="font-bold">{c.label}</span>
+                  <span class="ms-auto font-mono text-sm text-base-content/60 group-hover:text-primary">{c.value} ↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 class="kicker mb-4">{l.details}</h2>
+          <ul class="grid gap-3 font-mono text-sm text-base-content/75">
+            <li class="flex items-center gap-3"><span class="icon-[lucide--map-pin] size-4 text-primary" aria-hidden="true"></span>{l.location}</li>
+            <li class="flex items-center gap-3"><span class="icon-[lucide--languages] size-4 text-primary" aria-hidden="true"></span>{l.languages}</li>
+            <li class="flex items-center gap-3"><span class="icon-[lucide--laptop] size-4 text-primary" aria-hidden="true"></span>{l.work}</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    import type { ContactResponse } from '@ganobrega/shared';
+
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (form) {
+      const { whatsapp, greeting, about, locale } = form.dataset;
+      const messages = JSON.parse(form.dataset.messages ?? '{}') as Record<string, string>;
+      const status = form.querySelector<HTMLElement>('[data-status]')!;
+      const label = form.querySelector<HTMLElement>('[data-label]')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+      const show = (key: string, ok = false) => {
+        status.textContent = messages[key] ?? messages.failed;
+        status.classList.toggle('text-success', ok);
+        status.classList.toggle('text-error', !ok);
+      };
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+        const api = form.dataset.api;
+
+        if (!api) {
+          const subject = form.querySelector<HTMLSelectElement>('select[name="subject"]')!.selectedOptions[0].text;
+          const text = `${greeting} ${data.name.trim()}.\n${about}: ${subject}\n\n${data.message.trim()}\n\n${data.reply.trim()}`;
+          window.open(`${whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+          return;
+        }
+
+        button.disabled = true;
+        label.textContent = messages.sending;
+        try {
+          const res = await fetch(`${api}/contact`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...data, locale }),
+          });
+          const body = (await res.json().catch(() => null)) as ContactResponse | null;
+          if (body?.ok) {
+            form.reset();
+            show('sent', true);
+          } else {
+            show(body?.error ?? 'failed');
+          }
+        } catch {
+          show('failed');
+        } finally {
+          button.disabled = false;
+          label.textContent = messages.send;
+        }
+      });
+    }
+  </script>
+</BaseLayout>

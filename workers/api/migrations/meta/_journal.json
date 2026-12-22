@@ -15,6 +15,13 @@
       "when": 1797898506954,
       "tag": "0001_visitor_dedupe",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797900055117,
+      "tag": "0002_contacts",
+      "breakpoints": true
     }
   ]
 }

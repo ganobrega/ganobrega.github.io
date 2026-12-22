@@ -6,8 +6,31 @@ Worker da Cloudflare com a API do site, feito com [Hono](https://hono.dev), Type
 |---|---|
 | `POST /views/hit` | Soma uma leitura: `{ "path": "/pt-br/posts/slug/" }` → `{ path, count }` |
 | `GET /views?paths=a,b` | Contagem de leituras de vários artigos |
+| `POST /contact` | Recebe uma mensagem do formulário de contato do site |
+| `GET /contact/messages` | Lista as mensagens (`?unread=1` só as não lidas). **Só com token.** |
+| `PATCH /contact/messages/:id` | Marca como lida ou não lida: `{ "read": true }`. **Só com token.** |
+| `DELETE /contact/messages/:id` | Apaga uma mensagem. **Só com token.** |
 
 Só aceita chamadas das origens em `ALLOWED_ORIGINS` (`wrangler.jsonc`).
+
+## Mensagens de contato
+
+O formulário de `/contact/` envia `{ name, reply, subject, message, locale }`. A mensagem fica na tabela `contacts` do D1, e você lê pelas rotas `/contact/messages`, protegidas pelo segredo `ADMIN_TOKEN`:
+
+```sh
+pnpm --filter @ganobrega/api secret:admin          # define o token (uma vez)
+
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://<url-da-api>/contact/messages?unread=1"
+curl -X PATCH -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"read":true}' "https://<url-da-api>/contact/messages/1"
+curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" "https://<url-da-api>/contact/messages/1"
+```
+
+Sem `ADMIN_TOKEN` configurado, as rotas de leitura respondem 503. Para testar localmente, crie `workers/api/.dev.vars` (fora do git) com `ADMIN_TOKEN=...`.
+
+Proteções contra spam: só aceita o site como origem, um campo escondido (`website`) descarta robôs em silêncio, e cada pessoa envia no máximo 3 mensagens por dia (contadas pelo mesmo hash diário das leituras, sem guardar IP).
+
+As mensagens têm dados pessoais (nome e contato). Apague com `DELETE` depois de responder ou quando a pessoa pedir.
 
 ## Leituras repetidas
 
@@ -46,10 +69,21 @@ pnpm api:deploy                           # devolve a URL da API
 
 ## Testar localmente
 
+**Testes automáticos** (Node + SQLite em memória, com todas as migrações; não precisa de conta nem de internet):
+
+```sh
+pnpm --filter @ganobrega/api test
+```
+
+**API rodando de verdade**, no runtime da Cloudflare (workerd), com o D1 num SQLite local em `.wrangler/`:
+
 ```sh
 pnpm --filter @ganobrega/api db:migrate:local
-pnpm api:dev
+echo "ADMIN_TOKEN=um-token-local" > workers/api/.dev.vars
+pnpm api:dev                                  # http://localhost:8787
 ```
+
+Para o site usar a API local, crie um `.env` na raiz com `PUBLIC_API_URL=http://localhost:8787` e reinicie o `astro dev`.
 
 ## Rota nova
 

@@ -3,6 +3,7 @@ import type { Db } from './db/client';
 export type Bindings = {
   DB: D1Database;
   ALLOWED_ORIGINS: string;
+  ADMIN_TOKEN?: string;
 };
 
 export type Variables = {
