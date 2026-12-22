@@ -7,14 +7,15 @@ import { privacy, terms } from '../data/legal';
 import likes from '../data/likes';
 import { buildKnowledge } from '../lib/chat/knowledge';
 import { chatLabels } from '../lib/chat/labels';
+import { type PageType, pageSchema, toJsonLd, type Trail } from '../lib/schema';
 import { phone } from '../lib/contact';
 import { localeFromUrl, localeNames, localeShort, locales, localPath, swapLocale, ui, type Locale } from '../lib/i18n';
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean; image?: string; publishedAt?: Date; /** Só o conteúdo: sem menu, chat e rodapé. */ bare?: boolean }
+interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean; image?: string; publishedAt?: Date; updatedAt?: Date; tags?: string[]; /** Tipo da página nos dados estruturados. */ pageType?: PageType; /** Páginas entre o início e esta, na trilha dos dados estruturados. */ trail?: Trail; /** Só o conteúdo: sem menu, chat e rodapé. */ bare?: boolean }
 const locale = localeFromUrl(Astro.url);
 const t = ui[locale];
-const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false, image = '/og/site.png', publishedAt, bare = false } = Astro.props;
+const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false, image = '/og/site.png', publishedAt, updatedAt, tags, pageType = 'WebPage', trail = [], bare = false } = Astro.props;
 const ogImage = new URL(image, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hrefFor = (to: Locale) => alternates[to] ?? swapLocale(Astro.url.pathname, to);
@@ -29,18 +30,13 @@ const links = [
   { href: localPath(locale, 'contact'), label: ({ 'pt-br': 'contato', en: 'contact', es: 'contacto' })[locale] },
 ];
 const isActive = (link: { href: string }) => current.startsWith(link.href);
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Gabriel Nobrega de Azevedo',
-  alternateName: 'Gabriel Nobrega',
-  url: new URL('/', Astro.site).href,
-  image: new URL('/images/gabriel.jpg', Astro.site).href,
-  jobTitle: 'Senior Full Stack Developer',
-  address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
-  worksFor: { '@type': 'Organization', url: 'https://nobrega.tech' },
-  sameAs: ['https://github.com/ganobrega', 'https://www.linkedin.com/in/gabriel-nobrega/', 'https://medium.com/@ganobrega', 'https://x.com/ganobr'],
-};
+const home = { name: ({ 'pt-br': 'Início', en: 'Home', es: 'Inicio' })[locale], path: localPath(locale) };
+const isHome = current === localPath(locale);
+const schema = pageSchema({
+  locale, url: canonical.href, title, description, image: ogImage, type: pageType,
+  trail: isHome || bare ? [] : [home, ...trail, { name: title.replace(` · ${t.work}`, ''), path: current }],
+  article: publishedAt && { publishedAt, updatedAt, tags },
+});
 const groupTitles = ({
   'pt-br': { profiles: 'perfis', company: 'empresa', site: 'site', resume: 'currículo', contact: 'contato' },
   en: { profiles: 'profiles', company: 'company', site: 'site', resume: 'resume', contact: 'contact' },
@@ -99,12 +95,13 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+    {updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       const saved = localStorage.getItem('theme');
       document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script type="application/ld+json" set:html={toJsonLd(schema)} />
   </head>
   <body>
     <a class="btn btn-primary fixed -top-20 left-4 z-50 focus:top-4" href="#content">{t.skip}</a>
@@ -113,7 +110,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
         <div class="navbar-start">
           <a class="font-mono text-[15px] font-semibold tracking-tight" href={localPath(locale)} aria-label="Gabriel Nobrega — home"><span class="text-base-content/45">~/</span>ganobrega<span class="caret" aria-hidden="true">_</span></a>
         </div>
-        <nav class="navbar-center hidden gap-1 font-mono text-sm sm:flex" aria-label="Main navigation">
+        <nav class="navbar-center hidden gap-1 font-mono text-sm md:flex" aria-label="Main navigation">
           {links.map((link) => <a class:list={['btn btn-ghost btn-sm font-mono font-normal', isActive(link) && 'btn-active text-primary']} href={link.href} aria-current={isActive(link) ? 'page' : undefined}><span class="text-base-content/35">/</span>{link.label}</a>)}
         </nav>
         <div class="navbar-end gap-1">
@@ -126,7 +123,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
               : <a class="btn btn-ghost btn-xs join-item font-mono font-normal text-base-content/60" href={hrefFor(l)} hreflang={l} lang={l} title={localeNames[l]}>{localeShort[l]}</a>)}
           </nav>
           <ThemeToggle client:load label={t.theme} />
-          <div class="dropdown dropdown-end sm:hidden">
+          <div class="dropdown dropdown-end md:hidden">
             <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square" aria-label={t.menu} title={t.menu}>
               <span class="icon-[lucide--menu] size-5" aria-hidden="true"></span>
             </div>

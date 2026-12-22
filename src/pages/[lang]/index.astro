@@ -5,6 +5,7 @@ import SideProjectCard from '../../components/SideProjectCard.astro';
 import TrendingPosts from '../../components/TrendingPosts.astro';
 import { companyProjects } from '../../data/company-projects';
 import projects from '../../data/projects';
+import Sponsors from '../../components/Sponsors.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { postUrl, postsOrFallback, postBadge, getPosts, OUTDATED_LABEL } from '../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
@@ -26,6 +27,7 @@ const format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digi
 const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTEX'];
 ---
 <BaseLayout>
+  <Sponsors locale={locale} />
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="page-shell relative grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.2fr_.8fr]">

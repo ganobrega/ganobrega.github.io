@@ -32,7 +32,7 @@ const likes: Record<Locale, Likes> = {
     ],
   },
   en: {
-    title: 'What I’m a fan of',
+    title: 'My likes',
     lead: 'What I listen to, what I follow, and what I believe in, away from code.',
     groups: [
       { title: 'Music', icon: 'icon-[lucide--music]', items: [{ name: 'Metallica', flag: 'icon-[circle-flags--us]', icon: 'icon-[lucide--guitar]', text: 'Heavy metal band.', url: 'https://www.metallica.com/' }] },

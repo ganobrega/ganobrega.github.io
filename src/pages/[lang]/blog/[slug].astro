@@ -3,6 +3,7 @@ import DraftBadge from '../../../components/DraftBadge.astro';
 import { render } from 'astro:content';
 import { cases } from '../../../data/projects';
 import PostBanner from '../../../components/PostBanner.astro';
+import Sponsors from '../../../components/Sponsors.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { postSlug, postUrl, readingMinutes, postBadge, getPosts, isDraft, OUTDATED_LABEL } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
@@ -21,7 +22,8 @@ const alternates = Object.fromEntries(locales.map((l) => [l, translations.find((
 const format = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 const company = post.data.case ? cases[locale].find((c) => c.slug === post.data.case) : undefined;
 ---
-<BaseLayout title={post.data.title} description={post.data.description} alternates={alternates} image={`/og/${locale}/${postSlug(post)}.png`} publishedAt={post.data.publishedAt}>
+<BaseLayout title={post.data.title} description={post.data.description} alternates={alternates} image={`/og/${locale}/${postSlug(post)}.png`} publishedAt={post.data.publishedAt} updatedAt={post.data.updatedAt} tags={post.data.tags} trail={[{ name: 'Blog', path: localPath(locale, 'blog') }]}>
+  <Sponsors locale={locale} />
   <article class="page-section mx-auto w-full max-w-3xl px-5 sm:px-8">
     <a class="kicker hover:text-primary" href={localPath(locale, 'blog')}>← /blog</a>
     <header class="mt-8 mb-12 border-b border-base-content/80 pb-10">

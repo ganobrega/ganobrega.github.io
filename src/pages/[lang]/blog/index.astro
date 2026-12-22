@@ -3,6 +3,7 @@
 // Os filtros ficam na URL (?c=categoria, ?t=assunto); sem JavaScript, a lista aparece inteira.
 import DraftBadge from '../../../components/DraftBadge.astro';
 import { cases } from '../../../data/projects';
+import Sponsors from '../../../components/Sponsors.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { CATEGORY_LABELS, getPosts, isDraft, OUTDATED_LABEL, postBadge, postCategory, postUrl, postsOrFallback, readingMinutes, tagSlug } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
@@ -29,7 +30,8 @@ const views = import.meta.env.DEV ? ([['', 'Todos'], ['published reviewed', 'Pro
 const label = 'mb-3 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55';
 const row = 'flex items-center justify-between gap-3 rounded-field px-3 py-2 font-medium transition hover:bg-base-200 aria-[current]:bg-base-content aria-[current]:text-base-100';
 ---
-<BaseLayout title={l.title} description={l.lead}>
+<BaseLayout title={l.title} description={l.lead} pageType="Blog">
+  <Sponsors locale={locale} />
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="page-shell relative py-14 sm:py-16">

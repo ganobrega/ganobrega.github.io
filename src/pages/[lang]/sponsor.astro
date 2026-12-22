@@ -1,0 +1,64 @@
+---
+import sponsors from '../../data/sponsors';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { phone } from '../../lib/contact';
+import { locales, type Locale } from '../../lib/i18n';
+
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+const locale = Astro.params.lang as Locale;
+const l = ({
+  'pt-br': {
+    title: 'Seja um patrocinador', lead: 'Mostre o seu produto para quem lê sobre desenvolvimento, e-commerce e o mercado de tecnologia.',
+    get: 'O que está incluído', rules: 'Como funciona', current: 'Quem patrocina', cta: 'Conversar no WhatsApp', ctaText: 'Me conte qual é o produto e por quanto tempo quer aparecer. Valores e prazo a gente combina na conversa.',
+    message: 'Olá, Gabriel! Quero patrocinar o seu site.',
+    items: ['Logo e nome da empresa na faixa do topo da página inicial, do blog e de todos os artigos.', 'Link direto para o seu site, nas versões em português, inglês e espanhol.', 'Logo, nome e uma frase sobre o produto nesta página.'],
+    terms: ['Todo patrocínio aparece identificado como patrocínio.', 'O patrocínio não compra opinião: o que escrevo nos artigos continua sendo decisão minha.', 'O link é marcado como patrocinado para os buscadores (rel="sponsored").', 'O site não rastreia quem visita. Para medir os cliques, use um endereço com UTM.'],
+  },
+  en: {
+    title: 'Become a sponsor', lead: 'Show your product to people who read about software development, e-commerce, and the tech market.',
+    get: 'What is included', rules: 'How it works', current: 'Current sponsors', cta: 'Chat on WhatsApp', ctaText: 'Tell me what the product is and how long you want to be featured. We settle price and dates in the conversation.',
+    message: 'Hi, Gabriel! I want to sponsor your site.',
+    items: ['Your logo and name in the strip at the top of the home page, the blog, and every article.', 'A direct link to your site, in the Portuguese, English, and Spanish versions.', 'Your logo, name, and one sentence about the product on this page.'],
+    terms: ['Every sponsorship is labeled as a sponsorship.', 'Sponsorship does not buy opinions: what I write in the articles is still my decision.', 'The link is marked as sponsored for search engines (rel="sponsored").', 'The site does not track visitors. To measure clicks, use an address with UTM parameters.'],
+  },
+  es: {
+    title: 'Sé patrocinador', lead: 'Muestra tu producto a quienes leen sobre desarrollo, e-commerce y el mercado de la tecnología.',
+    get: 'Qué incluye', rules: 'Cómo funciona', current: 'Quién patrocina', cta: 'Hablar por WhatsApp', ctaText: 'Cuéntame cuál es el producto y por cuánto tiempo quieres aparecer. El precio y el plazo los acordamos en la conversación.',
+    message: '¡Hola, Gabriel! Quiero patrocinar tu sitio.',
+    items: ['Logo y nombre de la empresa en la franja superior de la página de inicio, del blog y de todos los artículos.', 'Enlace directo a tu sitio, en las versiones en portugués, inglés y español.', 'Logo, nombre y una frase sobre el producto en esta página.'],
+    terms: ['Todo patrocinio aparece identificado como patrocinio.', 'El patrocinio no compra opiniones: lo que escribo en los artículos sigue siendo decisión mía.', 'El enlace se marca como patrocinado para los buscadores (rel="sponsored").', 'El sitio no rastrea a quien lo visita. Para medir los clics, usa una dirección con UTM.'],
+  },
+} satisfies Record<Locale, Record<string, string | string[]>>)[locale];
+---
+<BaseLayout title={l.title} description={l.lead}>
+  <section class="page-section mx-auto w-full max-w-3xl px-5 sm:px-8">
+    <header class="mb-12 border-b border-base-content/80 pb-10">
+      <p class="kicker"><span class="kicker-index">$</span> sponsor</p>
+      <h1 class="section-title mt-5">{l.title}<span class="text-primary">.</span></h1>
+      <p class="mt-6 text-xl leading-relaxed text-base-content/70">{l.lead}</p>
+    </header>
+    {[{ title: l.get, items: l.items }, { title: l.rules, items: l.terms }].map((block) => (
+      <div class="mb-12">
+        <h2 class="text-2xl font-extrabold tracking-tight">{block.title}</h2>
+        <ul class="mt-5 space-y-3 text-lg">{block.items.map((item) => <li class="flex gap-3 text-base-content/80"><span class="font-mono text-primary" aria-hidden="true">→</span>{item}</li>)}</ul>
+      </div>
+    ))}
+    {sponsors.length > 0 && (
+      <div class="mb-12">
+        <h2 class="text-2xl font-extrabold tracking-tight">{l.current}</h2>
+        <ul class="mt-5 grid gap-5 sm:grid-cols-2">
+          {sponsors.map((s) => (
+            <li><a class="slab slab-hover block h-full p-5" href={s.url} target="_blank" rel="sponsored noopener">
+              <span class="flex items-center gap-2 text-xl font-bold">{s.icon && <span class:list={[s.icon, 'size-6 shrink-0']} aria-hidden="true"></span>}{s.name}</span>
+              <span class="mt-2 block text-base-content/70">{s.tagline[locale]}</span>
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <div class="slab flex flex-col items-start gap-6 p-6 sm:p-8">
+      <p class="text-lg text-base-content/80">{l.ctaText}</p>
+      <a class="btn btn-primary" href={`${phone.whatsapp}?text=${encodeURIComponent(l.message)}`} rel="noopener"><span class="icon-[simple-icons--whatsapp] size-4" aria-hidden="true"></span>{l.cta}</a>
+    </div>
+  </section>
+</BaseLayout>

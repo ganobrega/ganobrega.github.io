@@ -39,7 +39,7 @@ const isNpm = project.demo?.includes('npmjs.com');
 const sections = [info?.why?.length && 'why', features.length && 'features', info?.install?.length && 'install', info?.usage?.length && 'usage'].filter(Boolean) as string[];
 const num = (key: string) => String(sections.indexOf(key) + 1).padStart(2, '0');
 ---
-<BaseLayout title={`${project.title} · ${t.work}`} description={project.description}>
+<BaseLayout title={`${project.title} · ${t.work}`} description={project.description} trail={[{ name: t.work, path: localPath(locale, 'portfolio') }]}>
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="page-shell relative py-16 sm:py-20">

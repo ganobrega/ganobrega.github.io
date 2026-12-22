@@ -43,7 +43,7 @@ const pages = [
 ];
 const shareLabel = { 'pt-br': 'Compartilhar', en: 'Share', es: 'Compartir' }[locale];
 ---
-<BaseLayout title={t.aboutTitle} description={me.bio[0]}>
+<BaseLayout title={t.aboutTitle} description={me.bio[0]} pageType="ProfilePage">
   <section class="page-section page-shell grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
     <div class="space-y-6 lg:self-start lg:[@media(min-height:62rem)]:sticky lg:[@media(min-height:62rem)]:top-24">
       <div class="relative size-40 sm:size-48">

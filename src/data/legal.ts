@@ -20,7 +20,7 @@ const cloudflare = 'https://www.cloudflare.com/privacypolicy/';
 export const privacy: Record<Locale, Doc> = {
   'pt-br': {
     title: 'Privacidade',
-    lead: 'Este site não usa cookies, não mostra anúncios e não acompanha você pela internet. Aqui está o pouco que acontece com os seus dados.',
+    lead: 'Este site não usa cookies, não mostra anúncios que rastreiam e não acompanha você pela internet. Aqui está o pouco que acontece com os seus dados.',
     sections: [
       { title: 'Quem responde por este site', body: [`Gabriel Nobrega de Azevedo, em São Paulo, Brasil. Para qualquer assunto de privacidade, fale comigo pelo ${link(phone.whatsapp, 'WhatsApp')}.`] },
       { title: 'O que fica no seu navegador', body: [
@@ -44,7 +44,7 @@ export const privacy: Record<Locale, Doc> = {
   },
   en: {
     title: 'Privacy',
-    lead: 'This site uses no cookies, shows no ads, and does not follow you around the internet. Here is the little that happens with your data.',
+    lead: 'This site uses no cookies, shows no tracking ads, and does not follow you around the internet. Here is the little that happens with your data.',
     sections: [
       { title: 'Who is responsible for this site', body: [`Gabriel Nobrega de Azevedo, in São Paulo, Brazil. For any privacy matter, reach me on ${link(phone.whatsapp, 'WhatsApp')}.`] },
       { title: 'What stays in your browser', body: [
@@ -68,7 +68,7 @@ export const privacy: Record<Locale, Doc> = {
   },
   es: {
     title: 'Privacidad',
-    lead: 'Este sitio no usa cookies, no muestra anuncios y no te sigue por internet. Aquí está lo poco que pasa con tus datos.',
+    lead: 'Este sitio no usa cookies, no muestra anuncios que rastrean y no te sigue por internet. Aquí está lo poco que pasa con tus datos.',
     sections: [
       { title: 'Quién responde por este sitio', body: [`Gabriel Nobrega de Azevedo, en São Paulo, Brasil. Para cualquier asunto de privacidad, escríbeme por ${link(phone.whatsapp, 'WhatsApp')}.`] },
       { title: 'Lo que queda en tu navegador', body: [

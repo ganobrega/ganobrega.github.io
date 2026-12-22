@@ -36,7 +36,7 @@ const l = ({
   es: { experience: 'experiencia', highlights: 'destacados', full: 'casos en esta empresa', role: 'cargo', period: 'período', company: 'empresa', stack: 'stack', meta: 'detalles', minute: t.minute, ptOnly: 'en portugués', prev: 'caso anterior', next: 'siguiente caso', talk: '¿Quieres conversar sobre un proyecto así?' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 ---
-<BaseLayout title={`${c.client} · ${t.work}`} description={c.summary} noindex>
+<BaseLayout title={`${c.client} · ${t.work}`} description={c.summary} trail={[{ name: t.about, path: localPath(locale, 'about') }]} noindex>
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="page-shell relative py-16 sm:py-20">

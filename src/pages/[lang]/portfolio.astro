@@ -25,7 +25,7 @@ const stats = [
   { value: `★ ${stars}`, label: l.stars },
 ];
 ---
-<BaseLayout title={t.work} description={l.lead}>
+<BaseLayout title={t.work} description={l.lead} pageType="CollectionPage">
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="page-shell relative py-20 sm:py-24">
@@ -115,12 +115,12 @@ const stats = [
   </section>
 
   <section class="page-shell pt-20">
-    <div class="slab flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center sm:p-10">
+    <div class="slab flex flex-col items-start justify-between gap-6 p-6 sm:p-10 lg:flex-row lg:items-center">
       <p class="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{l.talk}</p>
-      <div class="flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={phone.whatsapp} rel="noopener"><span class="icon-[simple-icons--whatsapp] size-4" aria-hidden="true"></span>WhatsApp</a>
-        <a class="btn btn-outline" href="https://www.linkedin.com/in/gabriel-nobrega/" rel="me noopener"><span class="icon-[simple-icons--linkedin] size-4" aria-hidden="true"></span>LinkedIn</a>
-        <a class="btn btn-ghost font-mono" href={localPath(locale, 'about')}>{l.about} →</a>
+      <div class="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:shrink-0">
+        <a class="btn btn-primary max-sm:px-2" href={phone.whatsapp} rel="noopener"><span class="icon-[simple-icons--whatsapp] size-4" aria-hidden="true"></span>WhatsApp</a>
+        <a class="btn btn-outline max-sm:px-2" href="https://www.linkedin.com/in/gabriel-nobrega/" rel="me noopener"><span class="icon-[simple-icons--linkedin] size-4" aria-hidden="true"></span>LinkedIn</a>
+        <a class="btn btn-ghost font-mono max-sm:col-span-2" href={localPath(locale, 'about')}>{l.about} →</a>
       </div>
     </div>
   </section>

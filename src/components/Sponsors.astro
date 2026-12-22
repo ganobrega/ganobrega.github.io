@@ -1,0 +1,24 @@
+---
+// Faixa de patrocinadores, abaixo do menu. A lista fica em src/data/sponsors.ts.
+import sponsors from '../data/sponsors';
+import { localPath, type Locale } from '../lib/i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const l = ({
+  'pt-br': { title: 'Patrocinadores', join: 'Seja um patrocinador' },
+  en: { title: 'Sponsors', join: 'Become a sponsor' },
+  es: { title: 'Patrocinadores', join: 'Sé patrocinador' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+---
+<aside class="border-b border-base-300 print:hidden" aria-label={l.title}>
+  <div class="page-shell flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-3">
+    <p class="font-mono text-[0.7rem] tracking-[0.12em] text-base-content/60 uppercase">{l.title}</p>
+    {sponsors.map((s) => (
+      <a class="inline-flex items-center gap-2 text-lg font-bold transition hover:text-primary" href={s.url} target="_blank" rel="sponsored noopener" title={s.tagline[locale]}>
+        {s.icon && <span class:list={[s.icon, 'size-5 shrink-0']} aria-hidden="true"></span>}{s.name}
+      </a>
+    ))}
+    <a class="font-mono text-xs text-base-content/70 transition hover:text-primary" href={localPath(locale, 'sponsor')}>+ {l.join}</a>
+  </div>
+</aside>
