@@ -1,0 +1,26 @@
+---
+import { localeFromUrl, localPath } from '../lib/i18n';
+
+/** Trilha de navegação. O início entra sozinho; o último item é a página atual e não vira link. */
+interface Props { items: { label: string; href?: string }[]; class?: string }
+
+const { items, class: className } = Astro.props;
+const locale = localeFromUrl(Astro.url);
+const l = {
+  'pt-br': { nav: 'Trilha de navegação', home: 'início' },
+  en: { nav: 'Breadcrumb', home: 'home' },
+  es: { nav: 'Ruta de navegación', home: 'inicio' },
+}[locale];
+const trail = [{ label: l.home, href: localPath(locale) }, ...items];
+---
+<nav class:list={['breadcrumbs kicker', className]} aria-label={l.nav}>
+  <ol>
+    {trail.map((item, i) => (
+      <li>
+        {i < trail.length - 1 && item.href
+          ? <a class="hover:text-primary" href={item.href}>{item.label}</a>
+          : <span class="cursor-default text-base-content hover:no-underline" aria-current={i === trail.length - 1 ? 'page' : undefined}>{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,82 @@
+---
+import { localeFromUrl, localPath } from '../lib/i18n';
+
+/**
+ * Atalhos numerados das seções, fixos à direita. Monta a lista com os <h2 id="…-heading"> da
+ * página e só aparece quando há pelo menos três. Abaixo de xl cobriria o conteúdo.
+ */
+const locale = localeFromUrl(Astro.url);
+const l = {
+  'pt-br': { nav: 'Seções da página', home: 'Início' },
+  en: { nav: 'Page sections', home: 'Home' },
+  es: { nav: 'Secciones de la página', home: 'Inicio' },
+}[locale];
+const item = 'flex size-7 items-center justify-center rounded-full opacity-60 transition hover:bg-base-200 hover:opacity-100';
+---
+<nav id="section-nav" hidden aria-label={l.nav} class="fixed top-1/2 right-2 z-30 -translate-y-1/2 flex-col gap-1.5 rounded-full border border-base-300 bg-base-100/90 p-1.5 shadow-sm backdrop-blur xl:not-[[hidden]]:flex max-xl:hidden print:hidden">
+  <a href={localPath(locale)} title={l.home} aria-label={l.home} class={item}><span class="icon-[lucide--house] size-4" aria-hidden="true"></span></a>
+  <span class="mx-auto h-px w-4 bg-base-300" aria-hidden="true"></span>
+  <template><a class:list={[item, 'font-mono text-xs font-bold aria-[current]:bg-base-content aria-[current]:text-base-100 aria-[current]:opacity-100']}></a></template>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('#section-nav')!;
+  const template = nav.querySelector('template')!;
+  const headings = [...document.querySelectorAll<HTMLElement>('main h2[id$="-heading"]')];
+
+  if (headings.length >= 3) {
+    const links = headings.map((heading, index) => {
+      const link = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+      // Tira o "01 // " que os títulos no estilo kicker já trazem.
+      const name = heading.textContent!.replace(/\s+/g, ' ').trim().replace(/^\d+ \/\/ /, '');
+      link.href = `#${heading.id}`;
+      link.textContent = String(index + 1);
+      link.title = `${index + 1}. ${name}`;
+      link.setAttribute('aria-label', link.title);
+      nav.append(link);
+      return link;
+    });
+
+    // Seção clicada: vale até a pessoa rolar por conta própria. No fim da página, duas seções
+    // curtas podem parar na mesma posição, e só o clique diz qual delas é.
+    let clicked = -1;
+    links.forEach((link, index) => link.addEventListener('click', () => {
+      const details = headings[index].closest('details');
+      if (details) details.open = true;
+      clicked = index;
+      update();
+    }));
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+      addEventListener(type, () => { clicked = -1; }, { passive: true, capture: true });
+    }
+
+    /** Rolagem em que cada seção passa a ser a atual: a mesma em que o atalho dela para. */
+    const starts = () => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const tops = headings.map((h) => h.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(h).scrollMarginTop));
+      // As últimas podem não alcançar o topo; elas dividem o trecho que resta até o fim.
+      const reachable = tops.filter((top) => top < end).length;
+      const from = tops[reachable - 1] ?? 0;
+      return tops.map((top, index) => index < reachable ? top : from + (end - from) * (index - reachable + 1) / (tops.length - reachable));
+    };
+    const update = () => {
+      const active = clicked >= 0 ? clicked : starts().findLastIndex((start) => scrollY >= start - 8);
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; update(); });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    // Abrir ou fechar um bloco da página Sobre muda a posição dos seguintes.
+    new ResizeObserver(schedule).observe(document.body);
+    update();
+    nav.hidden = false;
+  }
+</script>

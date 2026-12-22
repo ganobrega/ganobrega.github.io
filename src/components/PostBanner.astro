@@ -1,0 +1,7 @@
+---
+import { BANNER, bannerArt } from '../lib/banner';
+
+interface Props { art: string }
+const svg = bannerArt(Astro.props.art);
+---
+{svg && <svg class="mb-12 block h-auto w-full rounded-box bg-base-200" viewBox={`0 0 ${BANNER.width} ${BANNER.height}`} aria-hidden="true" set:html={svg} />}

@@ -90,6 +90,9 @@
     font-optical-sizing: auto;
   }
   h1, h2, h3 { text-wrap: balance; }
+  /* Âncoras das seções param abaixo do cabeçalho fixo (4rem). Os títulos grandes têm um rótulo acima. */
+  h2[id$="-heading"] { scroll-margin-top: 8rem; }
+  h2.kicker[id$="-heading"] { scroll-margin-top: 5.5rem; }
   p { text-wrap: pretty; }
   ::selection { @apply bg-primary text-primary-content; }
   :focus-visible { @apply outline-2 outline-offset-4 outline-primary; }
@@ -172,6 +175,30 @@
   .article-prose .bar-value { @apply font-mono text-xs text-base-content/70 sm:text-right; }
   .article-prose ul.bars li.is-current .bar-label { @apply font-bold text-primary; }
   .article-prose ul.bars li.is-current .bar::after { @apply bg-primary; }
+  /* Gráfico de linha: o SVG estica, e os rótulos em HTML mantêm o tamanho no celular */
+  .article-prose .line-chart { --plot: 15rem; @apply relative my-8; }
+  .article-prose .line-chart svg { height: var(--plot); @apply absolute inset-x-0 top-0 w-full overflow-visible; }
+  .article-prose .line-chart polyline { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .article-prose .line-chart ul { @apply relative m-0 grid list-none grid-cols-7 p-0; }
+  .article-prose .line-chart li { @apply m-0 min-w-0 p-0 text-center; }
+  .article-prose .line-chart li::before { content: none; }
+  .article-prose .line-plot { height: var(--plot); @apply relative block border-b border-base-content/20; }
+  .article-prose .line-plot::after { content: ""; bottom: var(--y); box-shadow: 0 0 0 2px var(--color-base-100); @apply absolute left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-primary; }
+  .article-prose .line-value { bottom: calc(var(--y) + .75rem); @apply absolute inset-x-0 -translate-x-2 font-mono text-[.625rem] whitespace-nowrap text-base-content sm:text-xs; }
+  .article-prose .line-label { @apply mt-3 block px-1 text-[.625rem] leading-tight tracking-tight sm:px-0 sm:tracking-normal text-base-content sm:text-sm; }
+  .article-prose .line-label small { @apply mt-0.5 block font-mono text-[.5625rem] text-base-content/60 sm:text-xs; }
+  /* Benchmark animado (src/lib/bench.ts): cada ponto é uma requisição medida */
+  .article-prose .bench { @apply my-8; }
+  .article-prose .bench-lane { @apply grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-2 text-sm sm:grid-cols-[8rem_1fr_7rem]; }
+  .article-prose .bench-label { @apply leading-tight text-base-content; }
+  .article-prose .bench small { @apply block font-mono text-xs font-normal text-base-content/60; }
+  .article-prose .bench-track { @apply relative col-span-2 row-start-2 h-10 border-b border-base-content/20 sm:col-span-1 sm:row-start-auto; }
+  .article-prose .bench-run { transform: scaleX(0); @apply absolute inset-y-0 left-0 w-full origin-left bg-base-content/10; }
+  .article-prose .bench-dot { @apply absolute -mt-1 -ml-1 size-2 rounded-full bg-base-content opacity-70; }
+  .article-prose .bench-median { left: var(--at); @apply absolute inset-y-0 w-0.5 bg-base-content; }
+  .article-prose .bench-lane.is-current :is(.bench-dot, .bench-median) { @apply bg-primary; }
+  .article-prose .bench-value { @apply text-right font-mono text-sm leading-tight text-base-content tabular-nums; }
+  .article-prose .bench-replay { @apply mt-3 cursor-pointer font-mono text-xs text-base-content/60 hover:text-primary; }
   .article-prose .note { @apply text-sm leading-6 text-base-content/60; }
 }
 
@@ -197,6 +224,14 @@
   .about-collapse > .collapse-title:hover .kicker { @apply text-primary; }
   .about-collapse > .collapse-title::after { @apply text-primary; }
   .about-collapse[open] > .collapse-content { padding-bottom: 2.5rem; }
+}
+
+/* Carrossel "Em alta" da home: rolagem nativa com encaixe; a numeração segue a ordem na tela */
+@layer components {
+  .trending { counter-reset: rank; scroll-snap-type: x mandatory; scrollbar-width: none; @apply -my-1 flex gap-4 overflow-x-auto overscroll-x-contain py-1 sm:gap-6 motion-safe:scroll-smooth; }
+  .trending > li { scroll-snap-align: start; counter-increment: rank; @apply w-[82%] shrink-0 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]; }
+  .trending > li[hidden] { display: none; }
+  .trending-rank::before { content: counter(rank, decimal-leading-zero); }
 }
 
 /* Popover do chat ⚡: abre abaixo do cabeçalho, alinhado à direita */

@@ -59,32 +59,124 @@ async function github(): Promise<GitHubStats | null> {
 
 // ---------- Calendário de contribuições (página pública do perfil, sem API) ----------
 
-export type Contributions = { total: number; weeks: { date: string; level: number; count: number }[][] };
+/** Ano de criação da conta: o primeiro com calendário. */
+const GITHUB_SINCE = 2013;
 
+export type ContributionYear = { year: number; total: number; weeks: { date: string; level: number; count: number }[][] };
+export type Contributions = { since: number; total: number; years: ContributionYear[] };
+
+/** Todos os anos, do mais recente ao mais antigo. Sem um deles o total ficaria errado, então devolve null. */
 async function contributions(): Promise<Contributions | null> {
+  const current = new Date().getUTCFullYear();
+  const list = Array.from({ length: current - GITHUB_SINCE + 1 }, (_, i) => current - i);
+  const results = await Promise.all(list.map(async (year) => (await contributionYear(year)) ?? contributionYear(year)));
+  const years = results.filter((y) => y !== null);
+  if (years.length < list.length) return null;
+  return {
+    since: GITHUB_SINCE,
+    total: years.reduce((sum, y) => sum + y.total, 0),
+    years: years.filter((y) => y.total > 0 || y.year === current),
+  };
+}
+
+async function contributionYear(year: number): Promise<ContributionYear | null> {
   try {
-    const res = await fetch(`https://github.com/users/${USER}/contributions`, { signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`https://github.com/users/${USER}/contributions?from=${year}-01-01&to=${year}-12-31`, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
     const html = await res.text();
     const total = Number(/js-contribution-activity-description[^>]*>\s*([\d,]+)\s*contribution/.exec(html)?.[1]?.replace(/,/g, '') ?? NaN);
     const counts = new Map<string, number>();
     for (const m of html.matchAll(/for="(contribution-day-component-[\d-]+)"[^>]*>(\d+|No) contribution/g)) counts.set(m[1], m[2] === 'No' ? 0 : Number(m[2]));
+    const today = new Date().toISOString().slice(0, 10);
     const days: { date: string; level: number; count: number }[] = [];
     for (const m of html.matchAll(/<td\b[^>]*\bdata-date="([\d-]+)"[^>]*\bid="(contribution-day-component-[\d-]+)"[^>]*\bdata-level="(\d)"/g)) {
-      days.push({ date: m[1], level: Number(m[3]), count: counts.get(m[2]) ?? 0 });
+      // O ano atual vem com os dias que ainda não chegaram.
+      if (m[1] <= today) days.push({ date: m[1], level: Number(m[3]), count: counts.get(m[2]) ?? 0 });
     }
     if (!days.length || Number.isNaN(total)) return null;
     days.sort((a, b) => a.date.localeCompare(b.date));
     // Colunas por semana, começando no domingo.
-    const weeks: Contributions['weeks'] = [];
+    const weeks: ContributionYear['weeks'] = [];
     for (const day of days) {
       if (!weeks.length || new Date(`${day.date}T12:00:00Z`).getUTCDay() === 0) weeks.push([]);
       weeks.at(-1)!.push(day);
     }
-    return { total, weeks };
+    return { year, total, weeks };
   } catch {
     return null;
   }
+}
+
+// ---------- Conquistas do perfil (página pública, sem API) ----------
+
+export type Achievement = { slug: string; name: string; image: string; tier: string | null };
+
+async function achievements(): Promise<Achievement[] | null> {
+  try {
+    const res = await fetch(`https://github.com/${USER}?tab=achievements`, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return null;
+    const list = (await res.text()).split('js-achievement-card-details').slice(1).flatMap((block) => {
+      const summary = block.split('</summary>')[0];
+      const slug = /data-achievement-slug="([\w-]+)"/.exec(summary)?.[1];
+      const image = /<img src="(https:\/\/github\.githubassets\.com\/[^"]+)"/.exec(summary)?.[1];
+      const name = /<h3[^>]*>([^<]+)/.exec(summary)?.[1].trim();
+      return slug && image && name ? [{ slug, image, name, tier: /tier-label[^>]*>\s*(x\d+)/.exec(summary)?.[1] ?? null }] : [];
+    });
+    return list.length ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Cartões da comunidade (github-readme-stats e streak-stats) ----------
+// Os servidores públicos falham com frequência. O SVG é baixado no build e vai embutido na página:
+// quem visita não depende deles.
+
+export type Card = { id: 'stats' | 'streak' | 'langs'; papel: string; tinta: string };
+
+// Cores provisórias pedidas aos serviços, trocadas pelas de cada tema (as mesmas de global.css).
+const CARD_COLORS = {
+  aa0001: { papel: 'oklch(60% 0.2 38)', tinta: 'oklch(70% 0.19 40)' }, // primary
+  aa0002: { papel: 'oklch(21% 0.02 60)', tinta: 'oklch(93% 0.012 85)' }, // base-content
+  aa0003: { papel: 'oklch(92% 0.005 85)', tinta: 'oklch(17% 0.01 60)' }, // base-100
+  aa0004: { papel: 'oklch(83% 0.009 85)', tinta: 'oklch(29% 0.014 60)' }, // base-300
+};
+
+async function card(id: Card['id'], urls: string[]): Promise<Card | null> {
+  for (const [attempt, url] of urls.entries()) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      const svg = await res.text();
+      // Os erros também chegam como SVG com status 200.
+      if (!res.ok || !svg.includes('<svg') || /went wrong|could not/i.test(svg)) continue;
+      const paint = (theme: 'papel' | 'tinta') => {
+        const painted = Object.entries(CARD_COLORS).reduce((out, [hex, color]) => out.replaceAll(new RegExp(`#${hex}`, 'gi'), color[theme]), svg);
+        return `data:image/svg+xml;base64,${Buffer.from(painted).toString('base64')}`;
+      };
+      return { id, papel: paint('papel'), tinta: paint('tinta') };
+    } catch { /* tenta de novo */ }
+  }
+  return null;
+}
+
+const cardsCache = new Map<string, Promise<Card[]>>();
+/** Cartões no idioma da página; os que falharem ficam de fora. */
+export function getCards(locale: 'pt-br' | 'en' | 'es') {
+  if (!cardsCache.has(locale)) {
+    const colors = 'title_color=aa0001&icon_color=aa0001&ring_color=aa0001&text_color=aa0002&bg_color=aa0003&border_color=aa0004';
+    const readme = 'https://github-readme-stats.vercel.app/api';
+    const stats = `${readme}?username=${USER}&show_icons=true&locale=${locale}&${colors}`;
+    const langs = `${readme}/top-langs/?username=${USER}&layout=compact&size_weight=0.5&count_weight=0.5&locale=${locale}&${colors}`;
+    const streak = `https://streak-stats.demolab.com/?user=${USER}&locale=${locale === 'pt-br' ? 'pt_BR' : locale}&background=aa0003&border=aa0004&stroke=aa0004&ring=aa0001&fire=aa0001&currStreakNum=aa0002&sideNums=aa0002&currStreakLabel=aa0001&sideLabels=aa0002&dates=aa0002`;
+    cardsCache.set(locale, Promise.all([
+      // A contagem de todos os commits é a parte que mais falha; a última tentativa abre mão dela.
+      card('stats', [`${stats}&include_all_commits=true`, `${stats}&include_all_commits=true`, stats]),
+      card('streak', [streak, streak, streak]),
+      card('langs', [langs, langs, langs]),
+    ]).then((cards) => cards.filter((c) => c !== null)));
+  }
+  return cardsCache.get(locale)!;
 }
 
 // ---------- WakaTime (perfil público, últimos 7 dias) ----------
@@ -114,43 +206,16 @@ async function npm(): Promise<NpmStats | null> {
   return packages.length ? { total: packages.reduce((s, p) => s + p.downloads, 0), packages } : null;
 }
 
-// ---------- Medium (feed RSS público) ----------
-
-export type MediumStats = { posts: { title: string; url: string; date: string }[] };
-
-async function medium(): Promise<MediumStats | null> {
-  try {
-    const res = await fetch(`https://medium.com/feed/@${USER}`, { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) return null;
-    const xml = await res.text();
-    const posts = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => ({
-      title: /<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/.exec(item)?.[1] ?? /<title>([\s\S]*?)<\/title>/.exec(item)?.[1] ?? '',
-      url: (/<link>([\s\S]*?)<\/link>/.exec(item)?.[1] ?? '').split('?')[0],
-      date: new Date(/<pubDate>([\s\S]*?)<\/pubDate>/.exec(item)?.[1] ?? '').toISOString().slice(0, 10),
-    }));
-    return posts.length ? { posts } : null;
-  } catch {
-    return null;
-  }
-}
-
-let mediumCache: Promise<MediumStats | null> | undefined;
-/** Só o feed do Medium (usado também na página /blog/). */
-export function getMedium() {
-  mediumCache ??= medium();
-  return mediumCache;
-}
-
 // Uma busca por build (e por processo no dev), compartilhada entre os idiomas.
-let cache: Promise<{ github: GitHubStats | null; contributions: Contributions | null; wakatime: WakaStats | null; npm: NpmStats | null; medium: MediumStats | null; at: string }> | undefined;
+let cache: Promise<{ github: GitHubStats | null; contributions: Contributions | null; achievements: Achievement[] | null; wakatime: WakaStats | null; npm: NpmStats | null; at: string }> | undefined;
 
 export function getStats() {
-  cache ??= Promise.all([github(), contributions(), wakatime(), npm(), getMedium()]).then(([g, c, w, n, m]) => ({
+  cache ??= Promise.all([github(), contributions(), achievements(), wakatime(), npm()]).then(([g, c, a, w, n]) => ({
     github: g,
     contributions: c,
+    achievements: a,
     wakatime: w,
     npm: n,
-    medium: m,
     at: new Date().toISOString(),
   }));
   return cache;

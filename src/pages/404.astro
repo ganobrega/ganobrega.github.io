@@ -1,0 +1,119 @@
+---
+import { Font } from 'astro:assets';
+import { brokenLogo, logoColumns } from '../lib/broken-logo';
+import { locales, localPath, ui } from '../lib/i18n';
+import '../styles/global.css';
+
+const pixels = brokenLogo();
+// O GitHub Pages serve este mesmo arquivo para qualquer endereço, então os três idiomas vão no
+// HTML e o script mostra o que corresponde à URL.
+const copy = {
+  'pt-br': { title: 'Página não encontrada', body: 'Este endereço não existe ou mudou de lugar.', home: 'Ir para o início' },
+  en: { title: 'Page not found', body: 'This address doesn’t exist or has moved.', home: 'Go to the home page' },
+  es: { title: 'Página no encontrada', body: 'Esta dirección no existe o cambió de lugar.', home: 'Ir al inicio' },
+};
+---
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+    <meta name="robots" content="noindex" />
+    <Font cssVariable="--font-bricolage" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-jetbrains" preload={[{ subset: 'latin' }]} />
+    <title>404 · Gabriel Nobrega</title>
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
+    </script>
+  </head>
+  <body class="overflow-x-clip">
+    <main class="page-shell flex min-h-dvh flex-col justify-center gap-10 py-12 sm:gap-14">
+      <svg class="broken-logo" viewBox={`0 0 ${logoColumns + 3} 18`} role="img" aria-label="~/ganobrega_">
+        {pixels.map((p) => (
+          <rect class:list={[`px-${p.tone}`, `px-${p.state}`]} x={p.x} y={p.y} width={p.size * 0.9} height={p.size * 0.9} style={p.state === 'loose' ? `animation-delay:-${p.delay}s` : undefined} />
+        ))}
+      </svg>
+      <div class="grid items-start gap-12 lg:grid-cols-[1fr_auto]">
+        <div>
+          {locales.map((l) => (
+            <section data-locale={l} lang={l} hidden={l !== 'pt-br'}>
+              <h1 class="section-title">{copy[l].title}</h1>
+              <p class="mt-5 text-lg text-base-content/70">{copy[l].body}</p>
+              <div class="mt-8 flex flex-wrap gap-3">
+                <a class="btn btn-primary" href={localPath(l)}>{copy[l].home}</a>
+                <a class="btn btn-ghost font-mono font-normal" href={localPath(l, 'portfolio')}>{ui[l].work.toLowerCase()}</a>
+                <a class="btn btn-ghost font-mono font-normal" href={localPath(l, 'blog')}>blog</a>
+              </div>
+            </section>
+          ))}
+        </div>
+        <div class="hexdump" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <script is:inline>
+      {
+        const first = location.pathname.split('/')[1];
+        const sections = [...document.querySelectorAll('[data-locale]')];
+        const active = sections.find((s) => s.dataset.locale === first) ?? sections[0];
+        sections.forEach((s) => { s.hidden = s !== active; });
+        document.documentElement.lang = active.dataset.locale;
+
+        // Hexdump do pedido que falhou, com o endereço real. Só textContent: a URL vem de fora.
+        const WIDTH = 8;
+        const bytes = new TextEncoder().encode(`GET ${location.pathname.slice(0, 44)}\n404 Not Found\n`);
+        const hex = (n, size) => n.toString(16).padStart(size, '0');
+        const span = (className, text) => Object.assign(document.createElement('span'), { className, textContent: text });
+        const dump = document.querySelector('.hexdump');
+        for (let start = 0; start < bytes.length; start += WIDTH) {
+          const row = document.createElement('div');
+          row.append(span('hex-offset', hex(start, 4)));
+          let ascii = '';
+          for (let i = start; i < start + WIDTH; i++) {
+            const byte = bytes[i];
+            const cell = span('hex-byte', byte === undefined ? '' : hex(byte, 2));
+            // Espalha o estrago sem sorteio: o mesmo endereço quebra sempre do mesmo jeito.
+            const noise = (i * 73 + (byte ?? 0) * 31) % 97;
+            const loose = byte !== undefined && noise < 20;
+            if (loose) {
+              cell.classList.add('is-loose');
+              cell.style.setProperty('--x', `${(noise % 5 - 2) * 0.45}em`);
+              cell.style.setProperty('--y', `${noise % 2 ? 0.75 : -0.65}em`);
+              cell.style.setProperty('--r', `${(noise % 7 - 3) * 9}deg`);
+            }
+            if (byte !== undefined) ascii += loose ? '\u2592' : byte > 32 && byte < 127 ? String.fromCharCode(byte) : '.';
+            row.append(cell);
+          }
+          row.append(span('hex-ascii', ascii));
+          dump.append(row);
+        }
+      }
+    </script>
+
+    <style is:global>
+      .broken-logo { width: 100%; height: auto; overflow: visible; }
+      .px-muted { fill: color-mix(in oklch, var(--color-base-content) 45%, transparent); }
+      .px-ink { fill: var(--color-base-content); }
+      .px-primary { fill: var(--color-primary); }
+      .px-accent { fill: var(--color-accent); }
+      .px-hole { fill: var(--color-base-300); }
+      .px-loose { animation: px-slip 4s steps(1) infinite; }
+      @keyframes px-slip {
+        88% { transform: translate(1px, 0); }
+        92% { transform: translate(-1px, -1px); }
+        96% { opacity: 0; }
+      }
+
+      .hexdump { font-family: var(--font-mono); font-size: clamp(0.7rem, 3.1vw, 0.9rem); line-height: 2; white-space: pre; }
+      .hex-offset { margin-right: 1.25em; color: color-mix(in oklch, var(--color-base-content) 40%, transparent); }
+      .hex-byte { display: inline-block; width: 2ch; margin-right: 0.7ch; }
+      .hex-byte.is-loose { color: var(--color-primary); font-weight: 600; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+      .hex-ascii { margin-left: 1em; color: color-mix(in oklch, var(--color-base-content) 60%, transparent); }
+
+      @media (prefers-reduced-motion: reduce) { .px-loose { animation: none; } }
+    </style>
+  </body>
+</html>

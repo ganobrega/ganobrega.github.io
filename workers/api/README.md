@@ -4,7 +4,7 @@ Worker da Cloudflare com a API do site, feito com [Hono](https://hono.dev), Type
 
 | Rota | O que faz |
 |---|---|
-| `POST /views/hit` | Soma uma leitura: `{ "path": "/pt-br/posts/slug/" }` → `{ path, count }` |
+| `POST /views/hit` | Soma uma leitura: `{ "path": "/pt-br/blog/slug/" }` → `{ path, count }` |
 | `GET /views?paths=a,b` | Contagem de leituras de vários artigos |
 | `POST /contact` | Recebe uma mensagem do formulário de contato do site |
 | `GET /contact/messages` | Lista as mensagens (`?unread=1` só as não lidas). **Só com token.** |

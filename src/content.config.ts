@@ -3,7 +3,12 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const blog = defineCollection({
-  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+  loader: glob({
+    base: '.',
+    // Os rascunhos de drafts/ só entram no `pnpm dev`; o build nem chega a ler a pasta.
+    pattern: ['src/content/blog/**/*.{md,mdx}', ...(import.meta.env.DEV ? ['drafts/blog/**/*.{md,mdx}'] : [])],
+    generateId: ({ entry }) => entry.replace(/^src\/content\/blog\//, '').replace(/\.mdx?$/, ''),
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

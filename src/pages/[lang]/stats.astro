@@ -3,20 +3,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { locales, type Locale } from '../../lib/i18n';
 import { company, companyProjects } from '../../data/company-projects';
 import projects from '../../data/projects';
-import { getStats } from '../../lib/stats';
+import { getCards, getStats, type ContributionYear } from '../../lib/stats';
 import { localPath } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 
 const locale = Astro.params.lang as Locale;
-const s = await getStats();
+const [s, cards] = await Promise.all([getStats(), getCards(locale)]);
 const nf = new Intl.NumberFormat(locale);
 const df = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
 const monthFmt = new Intl.DateTimeFormat(locale, { month: 'short' });
 
 const l = ({
-  'pt-br': { ongoing: 'em andamento', ongoingLead: 'O que está sendo construído agora: produtos da Nobrega.Tech e os projetos open-source em que estou trabalhando.', companyHead: 'na nobrega.tech', ossHead: 'open source', inDev: 'em desenvolvimento', title: 'Estatísticas', lead: 'Números públicos sobre o que eu construo e escrevo, coletados automaticamente do GitHub, WakaTime, npm e Medium a cada publicação do site.', repos: 'repositórios', stars: 'estrelas', forks: 'forks', followers: 'seguidores', since: 'no GitHub desde', contrib: 'contribuições no último ano', languages: 'linguagens mais usadas', languagesNote: 'por número de repositórios', top: 'repositórios mais estrelados', waka: 'tempo de código', wakaRange: 'últimos 7 dias', wakaTotal: 'total', wakaAvg: 'média diária', wakaLangs: 'linguagens', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sem atividade registrada nos últimos 7 dias.', npm: 'downloads no npm', npmRange: 'último ano', npmTotal: 'downloads no total', medium: 'artigos no Medium', updated: 'Atualizado em', unavailable: 'Fonte indisponível no momento.', less: 'menos', more: 'mais', profile: 'Ver perfil' },
-  en: { ongoing: 'in progress', ongoingLead: 'What is being built right now: Nobrega.Tech products and the open-source projects I am working on.', companyHead: 'at nobrega.tech', ossHead: 'open source', inDev: 'in development', title: 'Stats', lead: 'Public numbers about what I build and write, collected automatically from GitHub, WakaTime, npm, and Medium every time the site is published.', repos: 'repositories', stars: 'stars', forks: 'forks', followers: 'followers', since: 'on GitHub since', contrib: 'contributions in the last year', languages: 'most used languages', languagesNote: 'by number of repositories', top: 'most starred repositories', waka: 'coding time', wakaRange: 'last 7 days', wakaTotal: 'total', wakaAvg: 'daily average', wakaLangs: 'languages', wakaEditors: 'editors', wakaOs: 'systems', wakaEmpty: 'No activity recorded in the last 7 days.', npm: 'npm downloads', npmRange: 'last year', npmTotal: 'downloads in total', medium: 'Medium articles', updated: 'Updated on', unavailable: 'Source unavailable right now.', less: 'less', more: 'more', profile: 'View profile' },
-  es: { ongoing: 'en curso', ongoingLead: 'Lo que se está construyendo ahora: productos de Nobrega.Tech y los proyectos open source en los que estoy trabajando.', companyHead: 'en nobrega.tech', ossHead: 'open source', inDev: 'en desarrollo', title: 'Estadísticas', lead: 'Números públicos sobre lo que construyo y escribo, recopilados automáticamente de GitHub, WakaTime, npm y Medium cada vez que se publica el sitio.', repos: 'repositorios', stars: 'estrellas', forks: 'forks', followers: 'seguidores', since: 'en GitHub desde', contrib: 'contribuciones en el último año', languages: 'lenguajes más usados', languagesNote: 'por número de repositorios', top: 'repositorios con más estrellas', waka: 'tiempo de código', wakaRange: 'últimos 7 días', wakaTotal: 'total', wakaAvg: 'promedio diario', wakaLangs: 'lenguajes', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sin actividad registrada en los últimos 7 días.', npm: 'descargas en npm', npmRange: 'último año', npmTotal: 'descargas en total', medium: 'artículos en Medium', updated: 'Actualizado el', unavailable: 'Fuente no disponible en este momento.', less: 'menos', more: 'más', profile: 'Ver perfil' },
+  'pt-br': { ongoing: 'em andamento', ongoingLead: 'O que está sendo construído agora: produtos da Nobrega.Tech e os projetos open-source em que estou trabalhando.', companyHead: 'na nobrega.tech', ossHead: 'open source', inDev: 'em desenvolvimento', title: 'Estatísticas', lead: 'Números públicos sobre o que eu construo, coletados automaticamente do GitHub, WakaTime e npm a cada publicação do site.', repos: 'repositórios', stars: 'estrelas', forks: 'forks', followers: 'seguidores', since: 'no GitHub desde', contrib: 'contribuições desde', contribIn: 'contribuições em', years: 'Ano do calendário', achievements: 'conquistas no GitHub', cardStats: 'Estatísticas gerais do GitHub', cardStreak: 'Sequência de contribuições no GitHub', cardLangs: 'Linguagens mais usadas no GitHub', languages: 'linguagens mais usadas', languagesNote: 'por número de repositórios', top: 'repositórios mais estrelados', waka: 'tempo de código', wakaRange: 'últimos 7 dias', wakaTotal: 'total', wakaAvg: 'média diária', wakaLangs: 'linguagens', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sem atividade registrada nos últimos 7 dias.', npm: 'downloads no npm', npmRange: 'último ano', npmTotal: 'downloads no total', updated: 'Atualizado em', unavailable: 'Fonte indisponível no momento.', less: 'menos', more: 'mais', profile: 'Ver perfil' },
+  en: { ongoing: 'in progress', ongoingLead: 'What is being built right now: Nobrega.Tech products and the open-source projects I am working on.', companyHead: 'at nobrega.tech', ossHead: 'open source', inDev: 'in development', title: 'Stats', lead: 'Public numbers about what I build, collected automatically from GitHub, WakaTime, and npm every time the site is published.', repos: 'repositories', stars: 'stars', forks: 'forks', followers: 'followers', since: 'on GitHub since', contrib: 'contributions since', contribIn: 'contributions in', years: 'Calendar year', achievements: 'GitHub achievements', cardStats: 'Overall GitHub stats', cardStreak: 'GitHub contribution streak', cardLangs: 'Most used languages on GitHub', languages: 'most used languages', languagesNote: 'by number of repositories', top: 'most starred repositories', waka: 'coding time', wakaRange: 'last 7 days', wakaTotal: 'total', wakaAvg: 'daily average', wakaLangs: 'languages', wakaEditors: 'editors', wakaOs: 'systems', wakaEmpty: 'No activity recorded in the last 7 days.', npm: 'npm downloads', npmRange: 'last year', npmTotal: 'downloads in total', updated: 'Updated on', unavailable: 'Source unavailable right now.', less: 'less', more: 'more', profile: 'View profile' },
+  es: { ongoing: 'en curso', ongoingLead: 'Lo que se está construyendo ahora: productos de Nobrega.Tech y los proyectos open source en los que estoy trabajando.', companyHead: 'en nobrega.tech', ossHead: 'open source', inDev: 'en desarrollo', title: 'Estadísticas', lead: 'Números públicos sobre lo que construyo, recopilados automáticamente de GitHub, WakaTime y npm cada vez que se publica el sitio.', repos: 'repositorios', stars: 'estrellas', forks: 'forks', followers: 'seguidores', since: 'en GitHub desde', contrib: 'contribuciones desde', contribIn: 'contribuciones en', years: 'Año del calendario', achievements: 'logros en GitHub', cardStats: 'Estadísticas generales de GitHub', cardStreak: 'Racha de contribuciones en GitHub', cardLangs: 'Lenguajes más usados en GitHub', languages: 'lenguajes más usados', languagesNote: 'por número de repositorios', top: 'repositorios con más estrellas', waka: 'tiempo de código', wakaRange: 'últimos 7 días', wakaTotal: 'total', wakaAvg: 'promedio diario', wakaLangs: 'lenguajes', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sin actividad registrada en los últimos 7 días.', npm: 'descargas en npm', npmRange: 'último año', npmTotal: 'descargas en total', updated: 'Actualizado el', unavailable: 'Fuente no disponible en este momento.', less: 'menos', more: 'más', profile: 'Ver perfil' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 
 // Open source em andamento: escolhidos a dedo (não é o mesmo que status 'experimental').
@@ -31,16 +31,14 @@ const tiles = g ? [
   { value: nf.format(g.forks), label: l.forks },
   { value: nf.format(g.followers), label: l.followers },
 ] : [];
+const cardAlt = { stats: l.cardStats, streak: l.cardStreak, langs: l.cardLangs };
 const maxLang = g?.languages[0]?.count ?? 1;
 const maxNpm = s.npm?.packages[0]?.downloads ?? 1;
 
 // Rótulos de mês sobre o calendário: na primeira semana de cada mês.
-const monthLabels = (s.contributions?.weeks ?? []).map((week, i, all) => {
-  const first = week[0]?.date;
-  if (!first) return '';
-  const m = first.slice(0, 7);
-  const prev = all[i - 1]?.[0]?.date?.slice(0, 7);
-  return i > 0 && m !== prev ? monthFmt.format(new Date(`${first}T12:00:00Z`)).replace('.', '') : '';
+const monthLabels = (weeks: ContributionYear['weeks']) => weeks.map((week, i) => {
+  const first = week[0].date;
+  return first.slice(0, 7) === weeks[i - 1]?.[0].date.slice(0, 7) ? '' : monthFmt.format(new Date(`${first}T12:00:00Z`)).replace('.', '');
 });
 const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0'); })();
 ---
@@ -104,22 +102,59 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
 
       {s.contributions && (
         <div class="slab mb-10 p-5 sm:p-6">
-          <p class="mb-5 flex flex-wrap items-baseline gap-x-3"><span class="text-4xl font-extrabold tracking-tight">{nf.format(s.contributions.total)}</span><span class="font-mono text-sm text-base-content/60">{l.contrib}</span></p>
-          <div class="overflow-x-auto pb-1">
-            <div class="calendar" style={`--weeks:${s.contributions.weeks.length}`} role="img" aria-label={`${nf.format(s.contributions.total)} ${l.contrib}`}>
-              <div class="calendar-months" aria-hidden="true">{monthLabels.map((m) => <span>{m}</span>)}</div>
-              <div class="calendar-grid" aria-hidden="true">
-                {s.contributions.weeks.map((week, i) => (
-                  <div class="calendar-week" style={i === 0 ? `margin-top:calc(${new Date(`${week[0].date}T12:00:00Z`).getUTCDay()} * (var(--cell) + var(--gap)))` : undefined}>
-                    {week.map((day) => <span class={`cell level-${day.level}`} title={`${day.count} · ${df.format(new Date(`${day.date}T12:00:00Z`))}`}></span>)}
-                  </div>
-                ))}
+          <p class="mb-5 flex flex-wrap items-baseline gap-x-3"><span class="text-4xl font-extrabold tracking-tight">{nf.format(s.contributions.total)}</span><span class="font-mono text-sm text-base-content/60">{l.contrib} {s.contributions.since}</span></p>
+          <div class="mb-6 flex flex-wrap gap-1.5" role="group" aria-label={l.years}>
+            {s.contributions.years.map((y, i) => (
+              <button type="button" class="year btn btn-sm font-mono font-normal" data-year={y.year} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${y.year}: ${nf.format(y.total)} ${l.contribIn} ${y.year}`}>{y.year}<span class="text-xs opacity-60">{nf.format(y.total)}</span></button>
+            ))}
+          </div>
+          {s.contributions.years.map((y, i) => (
+            <div class="overflow-x-auto pb-1" data-calendar={y.year} hidden={i > 0}>
+              <div class="calendar" style={`--weeks:${y.weeks.length}`} role="img" aria-label={`${nf.format(y.total)} ${l.contribIn} ${y.year}`}>
+                <div class="calendar-months" aria-hidden="true">{monthLabels(y.weeks).map((m) => <span>{m}</span>)}</div>
+                <div class="calendar-grid" aria-hidden="true">
+                  {y.weeks.map((week, w) => (
+                    <div class="calendar-week" style={w === 0 ? `margin-top:calc(${new Date(`${week[0].date}T12:00:00Z`).getUTCDay()} * (var(--cell) + var(--gap)))` : undefined}>
+                      {week.map((day) => <span class={`cell level-${day.level}`} title={`${day.count} · ${df.format(new Date(`${day.date}T12:00:00Z`))}`}></span>)}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ))}
           <p class="mt-3 flex items-center justify-end gap-1.5 font-mono text-[0.7rem] text-base-content/50" aria-hidden="true">
             {l.less}{[0, 1, 2, 3, 4].map((n) => <span class={`cell level-${n}`}></span>)}{l.more}
           </p>
+        </div>
+      )}
+
+      {cards.length > 0 && (
+        <ul class="mb-10 flex flex-wrap items-start gap-4">
+          {cards.map((c) => (
+            <li>
+              <img class="card-papel h-auto max-w-full" src={c.papel} alt={cardAlt[c.id]} />
+              <img class="card-tinta h-auto max-w-full" src={c.tinta} alt={cardAlt[c.id]} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {s.achievements && (
+        <div class="mb-12">
+          <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.achievements}</p>
+          <ul class="flex flex-wrap gap-x-4 gap-y-6">
+            {s.achievements.map((a) => (
+              <li class="w-28">
+                <a class="group flex flex-col items-center gap-2 text-center" href={`https://github.com/ganobrega?achievement=${a.slug}&tab=achievements`} rel="noopener">
+                  <span class="relative">
+                    <img class="size-20 transition group-hover:scale-105" src={a.image} alt="" width="80" height="80" loading="lazy" />
+                    {a.tier && <span class="badge badge-primary badge-sm absolute -right-1 bottom-0 font-mono">{a.tier}</span>}
+                  </span>
+                  <span class="font-mono text-xs leading-tight group-hover:text-primary">{a.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -209,32 +244,23 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
       </section>
     )}
 
-    <!-- Medium -->
-    {s.medium && (
-      <section aria-labelledby="medium-heading">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="medium-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // medium · {l.medium} <span class="normal-case tracking-normal text-base-content/40">({s.medium.posts.length})</span></h2>
-          <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://medium.com/@ganobrega" rel="me noopener"><span class="icon-[simple-icons--medium] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
-        </div>
-        <ul class="border-t border-base-content/80">
-          {s.medium.posts.map((p) => (
-            <li class="border-b border-base-content/15">
-              <a class="group grid gap-1 py-5 sm:grid-cols-[8rem_1fr] sm:gap-6" href={p.url} rel="noopener">
-                <span class="font-mono text-sm text-base-content/55">{df.format(new Date(`${p.date}T12:00:00Z`))}</span>
-                <span class="text-lg font-bold group-hover:text-primary">{p.title} ↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-
     <p class="font-mono text-xs text-base-content/45">{l.updated} {df.format(new Date(s.at))}</p>
   </div>
 </BaseLayout>
 
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-year]');
+  const calendars = document.querySelectorAll<HTMLElement>('[data-calendar]');
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    calendars.forEach((c) => { c.hidden = c.dataset.calendar !== button.dataset.year; });
+  }));
+</script>
+
 <style>
+  .card-tinta, :global([data-theme="tinta"]) .card-papel { display: none; }
+  :global([data-theme="tinta"]) .card-tinta { display: block; }
+  .year[aria-pressed="true"] { background: var(--color-base-content); color: var(--color-base-100); }
   .calendar { --cell: 0.72rem; --gap: 3px; width: max-content; }
   .calendar-months, .calendar-grid { display: grid; grid-template-columns: repeat(var(--weeks), var(--cell)); column-gap: var(--gap); }
   .calendar-months { margin-bottom: 6px; height: 1rem; font-family: var(--font-mono); font-size: 0.65rem; color: color-mix(in oklch, var(--color-base-content) 55%, transparent); white-space: nowrap; }

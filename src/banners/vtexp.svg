@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <rect x="150" y="48" width="900" height="320" rx="14" fill="var(--color-base-100)" stroke="var(--color-base-content)" stroke-width="4"/>
+  <path d="M152 108H1048" fill="none" stroke="var(--color-base-content)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="182" cy="78" r="8" fill="var(--color-base-300)"/>
+  <circle cx="208" cy="78" r="8" fill="var(--color-base-300)"/>
+  <circle cx="234" cy="78" r="8" fill="var(--color-base-300)"/>
+  <rect x="272" y="62" width="560" height="32" rx="16" fill="var(--color-base-300)"/>
+  <rect x="946" y="60" width="36" height="36" rx="9" fill="var(--color-primary)"/>
+  <circle cx="1010" cy="78" r="8" fill="var(--color-base-300)"/>
+  <rect x="184" y="136" width="170" height="120" rx="12" fill="var(--color-base-300)"/>
+  <rect x="374" y="136" width="170" height="120" rx="12" fill="var(--color-base-300)"/>
+  <rect x="184" y="274" width="110" height="14" rx="8" fill="var(--color-base-300)"/>
+  <rect x="374" y="274" width="110" height="14" rx="8" fill="var(--color-base-300)"/>
+  <rect x="184" y="300" width="70" height="14" rx="8" fill="var(--color-base-300)"/>
+  <rect x="374" y="300" width="70" height="14" rx="8" fill="var(--color-base-300)"/>
+  <rect x="640" y="122" width="350" height="222" rx="18" fill="var(--color-base-100)" stroke="var(--color-primary)" stroke-width="4"/>
+  <rect x="664" y="146" width="130" height="18" rx="8" fill="var(--color-base-content)"/>
+  <rect x="664" y="186" width="170" height="16" rx="8" fill="var(--color-base-300)"/>
+  <rect x="906" y="180" width="60" height="30" rx="15" fill="var(--color-primary)"/>
+  <circle cx="951" cy="195" r="10" fill="var(--color-base-100)"/>
+  <rect x="664" y="236" width="170" height="16" rx="8" fill="var(--color-base-300)"/>
+  <rect x="906" y="230" width="60" height="30" rx="15" fill="var(--color-base-300)"/>
+  <circle cx="921" cy="245" r="10" fill="var(--color-base-100)"/>
+  <rect x="664" y="286" width="170" height="16" rx="8" fill="var(--color-base-300)"/>
+  <rect x="906" y="280" width="60" height="30" rx="15" fill="var(--color-primary)"/>
+  <circle cx="951" cy="295" r="10" fill="var(--color-base-100)"/>
+  <path d="M958 296l64 28-28 10-10 28z" fill="var(--color-base-content)" stroke="var(--color-base-100)" stroke-width="5" stroke-linejoin="round"/>
+</svg>

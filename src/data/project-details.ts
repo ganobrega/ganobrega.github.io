@@ -163,7 +163,7 @@ export const details: ProjectDetails[] = [
   },
   {
     slug: 'nextjs-mobile-first',
-    post: 'renderizacao-otimizada-mobile-responsiva-desktop-nextjs',
+    post: 'renderizacao-otimizada-para-mobile-e-responsiva-para-desktop-no-nextjs-9-4',
     why: [
       t(
         'Um exemplo de como ter um site otimizado para mobile e um site responsivo para desktop na mesma stack. O servidor detecta o dispositivo pelo user-agent e só entrega os estilos de desktop para quem está no desktop.',

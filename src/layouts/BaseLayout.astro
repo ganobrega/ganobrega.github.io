@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import ChatBot from '../components/ChatBot.svelte';
+import SectionNav from '../components/SectionNav.astro';
 import ThemeToggle from '../components/ThemeToggle.svelte';
 import { buildKnowledge } from '../lib/chat/knowledge';
 import { chatLabels } from '../lib/chat/labels';
@@ -8,10 +9,11 @@ import { phone } from '../lib/contact';
 import { localeFromUrl, localeNames, localeShort, locales, localPath, swapLocale, ui, type Locale } from '../lib/i18n';
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean }
+interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean; image?: string; publishedAt?: Date }
 const locale = localeFromUrl(Astro.url);
 const t = ui[locale];
-const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false } = Astro.props;
+const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false, image = '/og/site.png', publishedAt } = Astro.props;
+const ogImage = new URL(image, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hrefFor = (to: Locale) => alternates[to] ?? swapLocale(Astro.url.pathname, to);
 const knowledge = buildKnowledge(locale);
@@ -19,12 +21,12 @@ const chatT = chatLabels[locale];
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const links = [
   { href: localPath(locale, 'portfolio'), label: t.work.toLowerCase() },
-  { href: localPath(locale, 'contents'), label: t.contents.toLowerCase(), also: [localPath(locale, 'posts')] },
+  { href: localPath(locale, 'blog'), label: 'blog' },
   { href: localPath(locale, 'about'), label: t.about.toLowerCase() },
   { href: localPath(locale, 'stats'), label: 'stats' },
   { href: localPath(locale, 'contact'), label: ({ 'pt-br': 'contato', en: 'contact', es: 'contacto' })[locale] },
 ];
-const isActive = (link: { href: string; also?: string[] }) => [link.href, ...(link.also ?? [])].some((href) => current.startsWith(href));
+const isActive = (link: { href: string }) => current.startsWith(link.href);
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -79,6 +81,19 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     <link rel="sitemap" href="/sitemap-index.xml" />
     {locales.map((l) => <link rel="alternate" hreflang={l} href={l === locale ? canonical : new URL(hrefFor(l), Astro.site)} />)}
     <title>{title === 'Gabriel Nobrega' ? title : `${title} · Gabriel Nobrega`}</title>
+    <meta property="og:site_name" content="Gabriel Nobrega" />
+    <meta property="og:type" content={publishedAt ? 'article' : 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={({ 'pt-br': 'pt_BR', en: 'en_US', es: 'es_ES' })[locale]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       const saved = localStorage.getItem('theme');
       document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
@@ -122,6 +137,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
       <ChatBot client:idle knowledge={knowledge} locale={locale} labels={chatT} />
     </div>
     <main id="content"><slot /></main>
+    <SectionNav />
     <footer class="mt-24 border-t border-base-300">
       <div class="page-shell grid gap-12 py-14 lg:grid-cols-[1.2fr_1fr]">
         <div class="space-y-4">

@@ -5,7 +5,7 @@ export type Locale = (typeof locales)[number];
 
 export const ui = {
   'pt-br': {
-    skip: 'Pular para o conteúdo', work: 'Portfólio', writing: 'Artigos', contents: 'Conteúdos', about: 'Sobre',
+    skip: 'Pular para o conteúdo', work: 'Portfólio', writing: 'Artigos', about: 'Sobre',
     intro: 'Olá, eu sou', role: 'Desenvolvedor Full Stack Sênior',
     lead: 'Eu projeto e construo experiências digitais rápidas, acessíveis e agradáveis de usar.',
     seeWork: 'Conheça meu trabalho', latest: 'Artigos recentes', allPosts: 'Ver todos os artigos',
@@ -17,7 +17,7 @@ export const ui = {
     aboutTitle: 'Sobre mim', aboutBody: 'Este é um espaço para apresentar sua trajetória, suas escolhas técnicas e o tipo de problema que você gosta de resolver.',
   },
   en: {
-    skip: 'Skip to content', work: 'Portfolio', writing: 'Articles', contents: 'Contents', about: 'About',
+    skip: 'Skip to content', work: 'Portfolio', writing: 'Articles', about: 'About',
     intro: "Hi, I'm", role: 'Senior Full Stack Developer',
     lead: 'I design and build digital experiences that are fast, accessible, and enjoyable to use.',
     seeWork: 'Explore my work', latest: 'Latest articles', allPosts: 'View all articles',
@@ -29,7 +29,7 @@ export const ui = {
     portugueseOnly: 'For now, these articles are in Portuguese.',
   },
   es: {
-    skip: 'Saltar al contenido', work: 'Portafolio', writing: 'Artículos', contents: 'Contenidos', about: 'Sobre mí',
+    skip: 'Saltar al contenido', work: 'Portafolio', writing: 'Artículos', about: 'Sobre mí',
     intro: 'Hola, soy', role: 'Desarrollador Full Stack Sénior',
     lead: 'Diseño y construyo experiencias digitales rápidas, accesibles y agradables de usar.',
     seeWork: 'Conoce mi trabajo', latest: 'Artículos recientes', allPosts: 'Ver todos los artículos',

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <circle cx="110" cy="290" r="20" fill="var(--color-base-content)"/>
+  <circle cx="1090" cy="290" r="20" fill="var(--color-base-content)"/>
+  <path d="M150 290H1036" fill="none" stroke="var(--color-primary)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1010 262l30 28-30 28" fill="none" stroke="var(--color-primary)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M124 266C200 110 300 130 430 130" fill="none" stroke="var(--color-base-300)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 16"/>
+  <path d="M770 130C900 130 1000 110 1076 266" fill="none" stroke="var(--color-base-300)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 16"/>
+  <path d="M600 34l104 54v92l-104 54-104-54V88z" fill="var(--color-base-100)" stroke="var(--color-base-content)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M496 88l104 54 104-54M600 142v92" fill="none" stroke="var(--color-base-content)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M548 61l104 54v40" fill="none" stroke="var(--color-base-content)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

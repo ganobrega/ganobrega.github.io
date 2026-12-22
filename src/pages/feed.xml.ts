@@ -1,12 +1,10 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getCollection } from 'astro:content';
-import { postUrl } from '../lib/blog';
+import { getPosts, postUrl } from '../lib/blog';
 
 // Feed RSS com todos os posts publicados (todos os idiomas), do mais novo para o mais antigo.
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('blog'))
-    .filter((post) => !post.data.draft)
+  const posts = (await getPosts())
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 
   return rss({

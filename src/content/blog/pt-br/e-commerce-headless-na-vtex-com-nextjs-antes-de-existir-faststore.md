@@ -46,7 +46,7 @@ Outra parte que me orgulha é o **seletor de cores de tinta**, um componente com
 
 Antes da Enext, trabalhei na **Viewit** com sites **m.** (o famoso "m-ponto"): fazíamos um *crawler* em tempo real da página Desktop e montávamos uma versão acelerada só para Mobile. A lição que ficou: o celular merece uma página pensada para ele, não a versão Desktop espremida.
 
-Levei essa ideia para a Suvinil. Em vez de entregar o mesmo código para todo mundo e esconder partes com CSS, o servidor **identifica o dispositivo e entrega uma experiência otimizada para Mobile**, e responsiva para Desktop. Depois transformei a técnica num exemplo aberto, o [nextjs-mobile-first](https://github.com/ganobrega/nextjs-mobile-first), e escrevi sobre ela neste blog: [Renderização Otimizada para Mobile e Responsiva para Desktop no NextJS](/pt-br/posts/renderizacao-otimizada-mobile-responsiva-desktop-nextjs/).
+Levei essa ideia para a Suvinil. Em vez de entregar o mesmo código para todo mundo e esconder partes com CSS, o servidor **identifica o dispositivo e entrega uma experiência otimizada para Mobile**, e responsiva para Desktop. Depois transformei a técnica num exemplo aberto, o [nextjs-mobile-first](https://github.com/ganobrega/nextjs-mobile-first), e escrevi sobre ela neste blog: [Renderização Otimizada para Mobile e Responsiva para Desktop no NextJS](/pt-br/blog/renderizacao-otimizada-para-mobile-e-responsiva-para-desktop-no-nextjs-9-4/).
 
 ## Resultado
 

@@ -1,12 +1,12 @@
 ---
-title: "Renderização Otimizada para Mobile e Responsiva para Desktop no NextJS"
+title: "Renderização Otimizada para Mobile e Responsiva para Desktop no Next.js 9.4"
 description: "Como entregar uma página otimizada para Mobile e responsiva para Desktop em um projeto NextJS com SSR."
 publishedAt: 2020-10-10
 updatedAt: 2021-12-16
 locale: pt-br
 translationKey: nextjs-mobile-first
 category: tutorial
-outdated: "Este artigo foi escrito em 2020, para o Next.js da época. Hoje o Next.js trabalha com App Router e Server Components, e o código daqui não é mais o caminho recomendado. A ideia de entregar uma página pensada para o celular continua valendo."
+outdated: "Este artigo foi escrito em 2020, para o Next.js 9.4. Hoje o Next.js trabalha com App Router e Server Components, e o código daqui não é mais o caminho recomendado. A ideia de entregar uma página pensada para o celular continua valendo."
 tags: [Next.js, React, SEO, Mobile First, Optimization]
 ---
 

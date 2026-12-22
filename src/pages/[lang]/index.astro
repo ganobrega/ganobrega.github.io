@@ -1,11 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import ProjectFilter from '../../components/ProjectFilter.svelte';
 import SideProjectCard from '../../components/SideProjectCard.astro';
+import TrendingPosts from '../../components/TrendingPosts.astro';
 import { companyProjects } from '../../data/company-projects';
 import projects from '../../data/projects';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { postUrl, postsOrFallback, postBadge, OUTDATED_LABEL } from '../../lib/blog';
+import { postUrl, postsOrFallback, postBadge, getPosts, isDraft, DRAFT_LABEL, OUTDATED_LABEL } from '../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
 
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
@@ -16,8 +16,11 @@ const side = ({
   en: { kicker: 'nobrega.tech', title: 'What I am building', lead: 'Products from my company, Nobrega.Tech.', all: 'See in the portfolio' },
   es: { kicker: 'nobrega.tech', title: 'Lo que estoy construyendo', lead: 'Productos de mi empresa, Nobrega.Tech.', all: 'Ver en el portafolio' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
-const { list, fallback } = postsOrFallback(await getCollection('blog'), locale);
+const { list, fallback } = postsOrFallback(await getPosts(), locale);
 const posts = list.slice(0, 3);
+// Com menos de três artigos o carrossel só repetiria a lista do fim da página.
+const trending = list.length >= 3;
+const number = (position: number) => String(position + (trending ? 1 : 0)).padStart(2, '0');
 const format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
 const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTEX'];
 ---
@@ -32,7 +35,7 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
         <ul class="flex flex-col items-start gap-2 pt-2 text-xl font-bold sm:text-2xl">
           <li><a class="link link-primary link-hover" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a></li>
           <li><a class="link link-hover" href={localPath(locale, 'about')}>{({ 'pt-br': 'Sobre mim', en: 'About me', es: 'Sobre mí' })[locale]} <span aria-hidden="true">→</span></a></li>
-          <li><a class="link link-hover" href={localPath(locale, 'posts')}>{t.writing} <span aria-hidden="true">→</span></a></li>
+          <li><a class="link link-hover" href={localPath(locale, 'blog')}>{t.writing} <span aria-hidden="true">→</span></a></li>
         </ul>
       </div>
 
@@ -52,9 +55,11 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
     </div>
   </section>
 
+  {trending && <TrendingPosts posts={list} locale={locale} />}
+
   <section class="page-section page-shell" aria-labelledby="projects-heading">
     <div class="mb-12 flex flex-wrap items-end justify-between gap-4">
-      <div><p class="kicker mb-4"><span class="kicker-index">01</span> // portfolio</p><h2 class="section-title" id="projects-heading">{t.featuredWork}</h2></div>
+      <div><p class="kicker mb-4"><span class="kicker-index">{number(1)}</span> // portfolio</p><h2 class="section-title" id="projects-heading">{t.featuredWork}</h2></div>
       <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href={localPath(locale, 'portfolio')}>{t.seeAll} →</a>
     </div>
     <ProjectFilter detailsBase={localPath(locale, 'portfolio')} projects={projects[locale].filter((p) => p.featured).slice(0, 3)} filter={false} allLabel={t.filterAll} openLabel={t.openProject} emptyLabel={t.empty} productionLabel={t.production} experimentalLabel={t.experimental} newLabel={t.newBadge} />
@@ -62,7 +67,7 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
 
   <section class="page-section page-shell" aria-labelledby="side-heading">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
-      <div><p class="kicker mb-4"><span class="kicker-index">02</span> // {side.kicker}</p><h2 class="section-title" id="side-heading">{side.title}</h2><p class="mt-3 text-base-content/65">{side.lead}</p></div>
+      <div><p class="kicker mb-4"><span class="kicker-index">{number(2)}</span> // {side.kicker}</p><h2 class="section-title" id="side-heading">{side.title}</h2><p class="mt-3 text-base-content/65">{side.lead}</p></div>
       <a class="link link-hover font-mono text-sm text-primary" href={`${localPath(locale, 'portfolio')}#side-heading`}>{side.all} →</a>
     </div>
     <ul class="grid gap-6 md:grid-cols-2">
@@ -73,8 +78,8 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
   <section class="page-section border-y border-base-300 bg-base-200" aria-labelledby="posts-heading">
     <div class="page-shell">
       <div class="mb-12 flex flex-wrap items-end justify-between gap-4">
-        <div><p class="kicker mb-4"><span class="kicker-index">03</span> // {t.writing.toLowerCase()}</p><h2 class="section-title" id="posts-heading">{t.latest}</h2>{fallback && <p class="mt-4 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}</div>
-        <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href={localPath(locale, 'posts')}>{t.allPosts} →</a>
+        <div><p class="kicker mb-4"><span class="kicker-index">{number(3)}</span> // {t.writing.toLowerCase()}</p><h2 class="section-title" id="posts-heading">{t.latest}</h2>{fallback && <p class="mt-4 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}</div>
+        <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href={localPath(locale, 'blog')}>{t.allPosts} →</a>
       </div>
       <ol class="border-t border-base-content/80">
         {posts.map((post, index) => (
@@ -83,7 +88,7 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
               <span class="font-mono text-sm text-primary">{String(index + 1).padStart(2, '0')}</span>
               <time class="font-mono text-sm text-base-content/50" datetime={post.data.publishedAt.toISOString()}>{format.format(post.data.publishedAt)}</time>
               <span>
-                {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
+                {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}{isDraft(post) && <span class="badge badge-info badge-sm mb-2 ms-1.5 font-mono uppercase">{DRAFT_LABEL[locale]}</span>}{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
                 <span class="block text-2xl leading-tight font-bold tracking-tight transition group-hover:text-primary">{post.data.title}</span>
                 <span class="mt-2 block text-base-content/65">{post.data.description}</span>
               </span>

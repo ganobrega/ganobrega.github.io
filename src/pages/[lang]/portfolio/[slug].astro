@@ -1,9 +1,9 @@
 ---
 import { Code } from 'astro:components';
-import { getCollection } from 'astro:content';
 import { detailsBySlug } from '../../../data/project-details';
 import projects from '../../../data/projects';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, postSlug } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
 
 export function getStaticPaths() {
@@ -19,8 +19,8 @@ const info = detailsBySlug[project.slug];
 const prev = list[(index - 1 + list.length) % list.length];
 const next = list[(index + 1) % list.length];
 
-const published = new Set((await getCollection('blog')).filter((p) => !p.data.draft).map((p) => p.id.replace(/^.*\//, '').replace(/\.(md|mdx)$/, '')));
-const postHref = info?.post && published.has(info.post) ? `/pt-br/posts/${info.post}/` : undefined;
+const published = new Set((await getPosts()).map(postSlug));
+const postHref = info?.post && published.has(info.post) ? `/pt-br/blog/${info.post}/` : undefined;
 
 const l = ({
   'pt-br': { back: 'portfólio', why: 'sobre o projeto', features: 'recursos', roadmap: 'em desenvolvimento', install: 'instalação', usage: 'uso', code: 'Ver código no GitHub', demo: 'Ver demo', npm: 'Ver no npm', post: 'Ler o artigo', meta: 'detalhes', year: 'ano', category: 'categoria', license: 'licença', stars: 'estrelas', status: 'status', stack: 'stack', prev: 'anterior', next: 'próximo' },

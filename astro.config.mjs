@@ -4,14 +4,30 @@ import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 
+// Artigos publicados em /posts/ (e antes em /blog/) que mudaram de endereço: [idioma, slug antigo, slug novo].
+const movedPosts = [
+  ['en', 'why-astro', 'why-i-chose-astro-for-my-personal-site'],
+  ['es', 'por-que-astro', 'por-que-elegi-astro-para-mi-sitio-personal'],
+  ['pt-br', 'case-sams-club-checkout', 'um-checkout-vtex-moderno-em-dois-arquivos-com-preact-vite-e-tailwind'],
+  ['pt-br', 'case-suvinil', 'e-commerce-headless-na-vtex-com-nextjs-antes-de-existir-faststore'],
+  ['pt-br', 'por-que-astro', 'por-que-escolhi-astro-para-meu-site-pessoal'],
+  ['pt-br', 'renderizacao-otimizada-mobile-responsiva-desktop-nextjs', 'renderizacao-otimizada-para-mobile-e-responsiva-para-desktop-no-nextjs-9-4'],
+  ['pt-br', 'vtexp-a-ferramenta-para-quem-trabalha-com-vtex', 'vtexp-a-ferramenta-para-quem-trabalha-com-vtex'],
+];
+
 export default defineConfig({
   site: 'https://ganobrega.github.io',
   output: 'static',
+  redirects: Object.fromEntries([
+    // As listas antigas: /contents/ e /posts/ viraram /blog/.
+    ...['pt-br', 'en', 'es'].flatMap((lang) => ['contents', 'posts'].map((section) => [`/${lang}/${section}/`, `/${lang}/blog/`])),
+    ...movedPosts.flatMap(([lang, from, to]) => ['posts', 'blog'].map((section) => [`/${lang}/${section}/${from}/`, `/${lang}/blog/${to}/`])).filter(([from, to]) => from !== to),
+  ]),
   integrations: [
     svelte(),
     sitemap({
-      // Fora do sitemap: a raiz, /projects/ e /blog/ só redirecionam.
-      filter: (page) => !/^https:\/\/ganobrega\.github\.io\/$|\/projects\/$|\/blog\/|\/xp\//.test(page),
+      // Fora do sitemap: a raiz e /projects/ só redirecionam.
+      filter: (page) => !/^https:\/\/ganobrega\.github\.io\/$|\/projects\/$|\/xp\//.test(page),
       i18n: { defaultLocale: 'pt-br', locales: { 'pt-br': 'pt-BR', en: 'en', es: 'es' } },
     }),
   ],

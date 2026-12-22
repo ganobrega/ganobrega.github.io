@@ -1,0 +1,7 @@
+[tools]
+node = "26"
+pnpm = "latest"
+
+[tasks.start]
+description = "Inicia o servidor de desenvolvimento do site"
+run = "pnpm dev"

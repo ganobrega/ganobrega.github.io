@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 import { loadWorker, setup } from './helpers.mjs';
 
-const POST = '/pt-br/posts/case-suvinil/';
+const POST = '/pt-br/blog/case-suvinil/';
 let worker;
 before(async () => {
   worker = await loadWorker();
@@ -19,7 +19,7 @@ describe('POST /views/hit', () => {
     const { request } = setup(worker);
     await request('POST', '/views/hit', { body: { path: POST } });
     assert.equal((await request('POST', '/views/hit', { body: { path: POST }, ip: '2.2.2.2' })).body.count, 2);
-    assert.equal((await request('POST', '/views/hit', { body: { path: '/en/posts/why-astro/' } })).body.counted, true);
+    assert.equal((await request('POST', '/views/hit', { body: { path: '/en/blog/why-astro/' } })).body.counted, true);
   });
 
   test('robôs não contam', async () => {
@@ -47,8 +47,8 @@ describe('GET /views', () => {
   test('devolve a contagem de cada artigo, com zero para os sem leitura', async () => {
     const { request } = setup(worker);
     await request('POST', '/views/hit', { body: { path: POST } });
-    const res = await request('GET', `/views?paths=${POST},/en/posts/nada/,/invalido`);
-    assert.deepEqual(res.body, { [POST]: 1, '/en/posts/nada/': 0 });
+    const res = await request('GET', `/views?paths=${POST},/en/blog/nada/,/invalido`);
+    assert.deepEqual(res.body, { [POST]: 1, '/en/blog/nada/': 0 });
     assert.equal(res.headers.get('Cache-Control'), 'public, max-age=60');
   });
 });

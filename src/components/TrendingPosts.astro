@@ -1,0 +1,94 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { DRAFT_LABEL, isDraft, postBadge, postUrl, readingMinutes } from '../lib/blog';
+import { localPath, type Locale, ui } from '../lib/i18n';
+
+/**
+ * Carrossel dos artigos em alta. O HTML sai em ordem de publicação; no navegador, se a API de
+ * leituras responder com algum número, a ordem passa a ser a dos mais lidos.
+ */
+interface Props { posts: CollectionEntry<'blog'>[]; locale: Locale }
+const { posts, locale } = Astro.props;
+const t = ui[locale];
+const l = {
+  'pt-br': { title: 'Em alta', prev: 'Artigos anteriores', next: 'Próximos artigos', reads: 'leituras' },
+  en: { title: 'Trending', prev: 'Previous articles', next: 'Next articles', reads: 'reads' },
+  es: { title: 'En tendencia', prev: 'Artículos anteriores', next: 'Artículos siguientes', reads: 'lecturas' },
+}[locale];
+const SHOWN = 6;
+const button = 'btn btn-circle btn-outline btn-sm disabled:opacity-30';
+---
+<section class="page-shell py-16 sm:py-20" aria-labelledby="trending-heading">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div><p class="kicker mb-4"><span class="kicker-index">01</span> // {t.writing.toLowerCase()}</p><h2 class="section-title" id="trending-heading">{l.title}</h2></div>
+    <div class="flex items-center gap-2" data-trending-nav hidden>
+      <button type="button" class={button} data-step="-1" aria-label={l.prev}><span class="icon-[lucide--arrow-left] size-4" aria-hidden="true"></span></button>
+      <button type="button" class={button} data-step="1" aria-label={l.next}><span class="icon-[lucide--arrow-right] size-4" aria-hidden="true"></span></button>
+    </div>
+  </div>
+  <ol class="trending" data-trending data-shown={SHOWN} data-reads={l.reads} tabindex="0" aria-labelledby="trending-heading">
+    {posts.map((post, index) => {
+      const badge = postBadge(post, locale);
+      return (
+        <li data-path={postUrl(post)} hidden={index >= SHOWN}>
+          <a class="group flex h-full flex-col border border-base-300 bg-base-100 p-6 transition hover:border-primary" href={postUrl(post)}>
+            <span class="flex items-center justify-between gap-3">
+              <span class="trending-rank font-mono text-sm text-primary" aria-hidden="true"></span>
+              <span class="flex gap-1.5">
+                {isDraft(post) && <span class="badge badge-info badge-sm font-mono uppercase">{DRAFT_LABEL[locale]}</span>}
+                {badge && <span class:list={['badge badge-sm font-mono uppercase', badge.isCase ? 'badge-primary' : 'badge-outline']}>{badge.label}</span>}
+              </span>
+            </span>
+            <span class="mt-8 mb-6 line-clamp-4 text-2xl leading-tight font-bold tracking-tight transition group-hover:text-primary">{post.data.title}</span>
+            <span class="mt-auto font-mono text-xs text-base-content/60">{readingMinutes(post.body)} {t.minute}<span data-count></span></span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<script>
+  import { readCounts } from '../lib/views';
+
+  const list = document.querySelector<HTMLOListElement>('[data-trending]');
+  if (list) {
+    const nav = document.querySelector<HTMLElement>('[data-trending-nav]')!;
+    const buttons = [...nav.querySelectorAll('button')];
+    const update = () => {
+      const end = list.scrollWidth - list.clientWidth;
+      nav.hidden = end <= 1;
+      buttons[0].disabled = list.scrollLeft <= 1;
+      buttons[1].disabled = list.scrollLeft >= end - 1;
+    };
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const card = list.querySelector('li')!;
+      const step = card.offsetWidth + parseFloat(getComputedStyle(list).columnGap);
+      // Avança o número de cards inteiros que cabem na tela.
+      list.scrollBy({ left: Number(button.dataset.step) * step * Math.max(1, Math.floor(list.clientWidth / step)) });
+    }));
+    list.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(list);
+    update();
+
+    const items = [...list.querySelectorAll<HTMLElement>('li')];
+    readCounts(items.map((item) => item.dataset.path!)).then((counts) => {
+      const of = (item: HTMLElement) => counts[item.dataset.path!] ?? 0;
+      if (!items.some(of)) return;
+      const format = new Intl.NumberFormat(document.documentElement.lang);
+      // sort é estável: empates continuam do mais novo para o mais antigo.
+      const ranked = items.sort((a, b) => of(b) - of(a));
+      ranked.forEach((item, index) => {
+        item.hidden = index >= Number(list.dataset.shown);
+        if (of(item)) item.querySelector('[data-count]')!.textContent = ` · ${format.format(of(item))} ${list.dataset.reads}`;
+      });
+      // Se a pessoa já mexeu no carrossel ou está com o foco nele, não troca os cards de lugar.
+      if (list.scrollLeft <= 1 && !list.contains(document.activeElement)) {
+        list.append(...ranked);
+        // O encaixe da rolagem segue o card que estava na frente; volta para o primeiro.
+        list.scrollTo({ left: 0, behavior: 'instant' });
+      }
+      update();
+    });
+  }
+</script>
