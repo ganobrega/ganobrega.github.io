@@ -2,6 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
+import { transformerNotationDiff } from '@shikijs/transformers';
 import tailwindcss from '@tailwindcss/vite';
 
 // Artigos publicados em /posts/ (e antes em /blog/) que mudaram de endereço: [idioma, slug antigo, slug novo].
@@ -40,6 +41,13 @@ export default defineConfig({
     { provider: fontProviders.fontsource(), name: 'Bricolage Grotesque', cssVariable: '--font-bricolage', weights: ['200 800'], styles: ['normal'], subsets: ['latin', 'latin-ext'], fallbacks: ['sans-serif'] },
     { provider: fontProviders.fontsource(), name: 'JetBrains Mono', cssVariable: '--font-jetbrains', weights: ['100 800'], styles: ['normal'], subsets: ['latin', 'latin-ext'], fallbacks: ['monospace'] },
   ],
+  // Antes e depois nos blocos de código: um comentário [!code --:3] ou [!code ++:3] marca as 3 linhas seguintes.
+  // Os nomes das classes são nossos porque `diff`, o padrão, é um componente do daisyUI.
+  markdown: {
+    shikiConfig: {
+      transformers: [transformerNotationDiff({ classLineAdd: 'line-add', classLineRemove: 'line-remove', classActivePre: 'has-diff' })],
+    },
+  },
   vite: { plugins: [tailwindcss()] },
   i18n: {
     defaultLocale: 'pt-br',

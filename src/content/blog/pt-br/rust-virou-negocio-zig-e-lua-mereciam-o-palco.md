@@ -50,6 +50,8 @@ Essa cadeira custa [325 mil dólares por ano](https://rustfoundation.org/get-inv
 
 Isso não quer dizer que elas mandam na linguagem: o conselho governa a fundação, não o compilador. E alguém precisa pagar a conta. Mas explica o tamanho do palco. Quando nove gigantes investem na mesma linguagem, **o alvoroço já vem pago**.
 
+Todo palco também precisa de um vilão, e escolheram o JavaScript. Sobre isso escrevi à parte: [estão fazendo você acreditar que o JavaScript é pior](/pt-br/blog/estao-fazendo-voce-acreditar-que-o-javascript-e-pior/).
+
 ## Quem devia estar no palco
 
 **Zig** cabe na cabeça. Não esconde alocação de memória, não esconde fluxo e conversa com C sem cerimônia. O terminal Ghostty e o banco de dados TigerBeetle são feitos nele. Ainda não chegou à versão 1.0, e isso é um risco real. Também é o que o deixa interessante: quase tudo está por fazer.

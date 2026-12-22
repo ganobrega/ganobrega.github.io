@@ -155,6 +155,16 @@
   .article-prose blockquote p { @apply my-0; }
   .article-prose :not(pre) > code { @apply rounded-md bg-base-300/70 px-1.5 py-0.5 font-mono text-[0.85em] text-base-content; }
   .article-prose pre { @apply my-8 overflow-x-auto rounded-box border border-base-300 p-5 font-mono text-sm leading-6; }
+  /* Antes e depois (transformerNotationDiff, no astro.config): a faixa vai de ponta a ponta, mesmo com rolagem. */
+  .article-prose pre.has-diff { @apply px-0; }
+  .article-prose pre.has-diff > code { @apply block w-max min-w-full; }
+  .article-prose pre.has-diff .line { @apply inline-block min-h-6 min-w-full pl-10 pr-5 align-top; }
+  .article-prose pre.has-diff :is(.line-add, .line-remove) { @apply relative; }
+  .article-prose pre.has-diff :is(.line-add, .line-remove)::before { @apply absolute left-4 font-bold; }
+  .article-prose pre.has-diff .line-add { background: color-mix(in oklab, #2ea043 24%, transparent); }
+  .article-prose pre.has-diff .line-add::before { content: "+"; color: #56d364; }
+  .article-prose pre.has-diff .line-remove { background: color-mix(in oklab, #f85149 20%, transparent); }
+  .article-prose pre.has-diff .line-remove::before { content: "−"; color: #ff8a80; }
   .article-prose img { @apply my-10 h-auto max-w-full rounded-box border border-base-300; }
   .article-prose p:has(> img:only-child) { @apply flex justify-center; }
   .article-prose hr { @apply my-12 border-base-300; }
