@@ -59,9 +59,9 @@ const about = {
     bio: [
       'Comecei a programar aos 12 anos, usando Xampp, PHP, Joomla, Drupal e WordPress para criar sites. Desde então, minha trajetória passou por diferentes tecnologias e linguagens, como C# e ASP.NET, com JavaScript e PHP sempre como minha principal paixão.',
       'Hoje sou especialista em desenvolvimento Web e Mobile, com boa parte da carreira dedicada a e-commerce de grande escala: headless na VTEX, Next.js, performance e aplicações críticas de alta disponibilidade.',
-      'Pretendo morar na Irlanda ou em países europeus próximos.',
+      'Pretendo morar na Irlanda, em países europeus próximos ou nos Estados Unidos.',
     ],
-    relocation: 'Irlanda ou países europeus próximos',
+    relocation: 'Irlanda, países europeus próximos ou EUA',
     jobs: [
       { role: 'Senior Full Stack Developer', company: 'Stefanini Brasil', url: 'https://stefanini.com/pt', start: '2026-03', place: 'Remoto', summary: 'Projetos de modernização tecnológica, participando da migração e evolução de sistemas governamentais para arquiteturas e tecnologias mais atuais.', stack: ['React', 'TypeScript', 'PHP', 'Drupal 8', 'Docker', 'SQL'] },
       { role: 'Development Consultor · Senior Full Stack Developer', company: 'Grupo Carrefour Brasil', url: 'https://grupocarrefourbrasil.com.br', start: '2023-10', end: '2026-03', place: 'Barueri, SP', summary: 'Projetos e melhorias contínuas nas plataformas digitais do Sam’s Club e Carrefour, incluindo o redesign e desenvolvimento da nova experiência de checkout web do Sam’s Club e a sustentação de aplicações críticas do ecossistema de e-commerce. Atuação em soluções de integração ponta a ponta (E2E).', stack: ['VTEX', 'VTEX IO', 'Next.js', 'React', 'Tailwind CSS', 'Vite', 'Preact', 'React Native', 'TypeScript', 'JavaScript', 'jQuery', 'Node.js', 'GraphQL', 'Webpack', 'SCSS', 'Docker', 'Jira', 'SQL'] },
@@ -103,9 +103,9 @@ const about = {
     bio: [
       'I started programming at 12, building websites with Xampp, PHP, Joomla, Drupal, and WordPress. Since then I have worked across different technologies and languages, such as C# and ASP.NET, with JavaScript and PHP always as my main passion.',
       'Today I specialize in web and mobile development, with much of my career dedicated to large-scale e-commerce: headless VTEX, Next.js, performance, and critical high-availability applications.',
-      'I plan to live in Ireland or in nearby European countries.',
+      'I plan to live in Ireland, in nearby European countries, or in the United States.',
     ],
-    relocation: 'Ireland or nearby European countries',
+    relocation: 'Ireland, nearby European countries, or the US',
     jobs: [
       { role: 'Senior Full Stack Developer', company: 'Stefanini Brasil', url: 'https://stefanini.com/pt', start: '2026-03', place: 'Remote', summary: 'Technology modernization projects, helping migrate and evolve government systems to current architectures and technologies.', stack: ['React', 'TypeScript', 'PHP', 'Drupal 8', 'Docker', 'SQL'] },
       { role: 'Development Consultant · Senior Full Stack Developer', company: 'Grupo Carrefour Brasil', url: 'https://grupocarrefourbrasil.com.br', start: '2023-10', end: '2026-03', place: 'Barueri, Brazil', summary: 'Ongoing projects on the Sam’s Club and Carrefour digital platforms, including the redesign and development of Sam’s Club’s new web checkout and support for critical e-commerce applications. Worked on end-to-end (E2E) integration solutions.', stack: ['VTEX', 'VTEX IO', 'Next.js', 'React', 'Tailwind CSS', 'Vite', 'Preact', 'React Native', 'TypeScript', 'JavaScript', 'jQuery', 'Node.js', 'GraphQL', 'Webpack', 'SCSS', 'Docker', 'Jira', 'SQL'] },
@@ -147,9 +147,9 @@ const about = {
     bio: [
       'Empecé a programar a los 12 años, creando sitios web con Xampp, PHP, Joomla, Drupal y WordPress. Desde entonces he trabajado con distintas tecnologías y lenguajes, como C# y ASP.NET, con JavaScript y PHP siempre como mi principal pasión.',
       'Hoy me especializo en desarrollo web y mobile, con gran parte de mi carrera dedicada al e-commerce a gran escala: headless en VTEX, Next.js, rendimiento y aplicaciones críticas de alta disponibilidad.',
-      'Pretendo vivir en Irlanda o en países europeos cercanos.',
+      'Pretendo vivir en Irlanda, en países europeos cercanos o en Estados Unidos.',
     ],
-    relocation: 'Irlanda o países europeos cercanos',
+    relocation: 'Irlanda, países europeos cercanos o EE. UU.',
     jobs: [
       { role: 'Senior Full Stack Developer', company: 'Stefanini Brasil', url: 'https://stefanini.com/pt', start: '2026-03', place: 'Remoto', summary: 'Proyectos de modernización tecnológica, participando en la migración y evolución de sistemas gubernamentales hacia arquitecturas y tecnologías actuales.', stack: ['React', 'TypeScript', 'PHP', 'Drupal 8', 'Docker', 'SQL'] },
       { role: 'Development Consultant · Senior Full Stack Developer', company: 'Grupo Carrefour Brasil', url: 'https://grupocarrefourbrasil.com.br', start: '2023-10', end: '2026-03', place: 'Barueri, Brasil', summary: 'Proyectos y mejoras continuas en las plataformas digitales de Sam’s Club y Carrefour, incluyendo el rediseño y desarrollo del nuevo checkout web de Sam’s Club y el soporte de aplicaciones críticas de e-commerce. Actuación en soluciones de integración de punta a punta (E2E).', stack: ['VTEX', 'VTEX IO', 'Next.js', 'React', 'Tailwind CSS', 'Vite', 'Preact', 'React Native', 'TypeScript', 'JavaScript', 'jQuery', 'Node.js', 'GraphQL', 'Webpack', 'SCSS', 'Docker', 'Jira', 'SQL'] },

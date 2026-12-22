@@ -1,5 +1,6 @@
 ---
 import about, { clients, skillYears } from '../../data/about';
+import likes from '../../data/likes';
 import { cases } from '../../data/projects';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { phone } from '../../lib/contact';
@@ -36,6 +37,7 @@ const links = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]', external: true },
   { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]', external: true },
   { label: 'X', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]', external: true },
+  { label: likes[locale].title, href: localPath(locale, 'likes'), icon: 'icon-[lucide--heart]', external: false },
   { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]', external: false },
 ];
 ---
@@ -52,7 +54,7 @@ const links = [
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> name</dt><dd class="font-semibold">Gabriel Nobrega de Azevedo</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> role</dt><dd class="font-semibold">{me.headline}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> location</dt><dd class="flex items-center gap-1.5"><span class="icon-[circle-flags--br] size-4 shrink-0" aria-hidden="true"></span>{me.location}</dd></div>
-        <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span></span>{me.relocation}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--us] size-4" aria-hidden="true"></span></span>{me.relocation}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> company</dt><dd><a class="link link-hover hover:text-primary" href="https://nobrega.tech" rel="noopener">nobrega.tech ↗</a></dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> focus</dt><dd>e-commerce · web · mobile</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> contact</dt><dd><a class="hover:text-primary" href={`tel:${phone.e164}`}>{phone.display}</a><span class="caret" aria-hidden="true">_</span></dd></div>
