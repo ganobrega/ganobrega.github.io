@@ -8,10 +8,10 @@
     "deploy": "wrangler deploy",
     "login": "wrangler login",
     "typecheck": "tsc",
-    "db:create": "wrangler d1 create ganobrega-api",
+    "db:create": "wrangler d1 create ganobrega-site-api",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "wrangler d1 migrations apply ganobrega-api --remote",
-    "db:migrate:local": "wrangler d1 migrations apply ganobrega-api --local",
+    "db:migrate": "wrangler d1 migrations apply ganobrega-site-api --remote",
+    "db:migrate:local": "wrangler d1 migrations apply ganobrega-site-api --local",
     "secret:admin": "wrangler secret put ADMIN_TOKEN",
     "test": "node --test test/"
   },

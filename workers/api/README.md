@@ -69,6 +69,12 @@ src/
 
 As rotas não falam com o banco: só validam a entrada e chamam um service. Os services recebem o `db` e não conhecem o Hono, então podem ser usados também pelo cron.
 
+## No ar
+
+- API: `https://ganobrega-site-api.ganobrega.workers.dev`. O site a usa pela variável `PUBLIC_API_URL` do repositório no GitHub.
+- A senha das rotas de leitura (`ADMIN_TOKEN`) fica na Cloudflare e em `workers/api/.env.admin`, fora do git.
+- Mudou o código? `pnpm api:deploy`. Mudou o banco? `db:migrate` antes.
+
 ## Publicar (uma vez)
 
 Da raiz do repositório:

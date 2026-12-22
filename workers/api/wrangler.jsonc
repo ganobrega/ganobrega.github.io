@@ -1,5 +1,6 @@
 {
-  "name": "ganobrega-api",
+  "name": "ganobrega-site-api",
+  "account_id": "011602525be94fa788ce894cf6973f02",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-21",
   "vars": {
@@ -11,8 +12,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "ganobrega-api",
-      "database_id": "<DATABASE_ID>"
+      "database_name": "ganobrega-site-api",
+      "database_id": "78fb4c23-205c-457e-b3a0-5d6a62270c50"
     }
   ]
 }
