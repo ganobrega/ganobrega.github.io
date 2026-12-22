@@ -1,6 +1,7 @@
 ---
+import { privacy } from '../../data/legal';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { locales, type Locale } from '../../lib/i18n';
+import { locales, localPath, type Locale } from '../../lib/i18n';
 import { phone } from '../../lib/contact';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 
@@ -10,7 +11,7 @@ const l = ({
   'pt-br': {
     title: 'Contato', kicker: 'contato', heading: 'Vamos conversar',
     lead: 'Projeto de front-end ou e-commerce, uma vaga ou só uma troca de ideias: me mande uma mensagem por aqui.',
-    formTitle: 'Escreva sua mensagem', formLead: 'A mensagem chega direto para mim. Guardo seu nome, seu contato e o texto só para responder, e apago quando você pedir.',
+    formTitle: 'Escreva sua mensagem', formLeadWhatsapp: 'O botão abre o WhatsApp com a mensagem pronta, para você revisar e enviar. Nada fica gravado no site.', formLead: 'A mensagem chega direto para mim. Guardo seu nome, seu contato e o texto só para responder, e apago quando você pedir.',
     name: 'Seu nome', reply: 'Como posso te responder?', replyPlaceholder: 'E-mail, LinkedIn, telefone…', subject: 'Assunto', message: 'Mensagem', messagePlaceholder: 'Conte um pouco sobre o que você precisa…', send: 'Enviar mensagem', sending: 'Enviando…',
     sent: 'Mensagem enviada! Respondo pelo contato que você deixou.', invalid: 'Confira os campos: a mensagem precisa ter pelo menos 10 caracteres.', limited: 'Você já enviou várias mensagens hoje. Tente de novo amanhã.', failed: 'Não consegui enviar agora. Tente de novo em instantes.',
     subjects: { project: 'Projeto', job: 'Vaga ou oportunidade', consulting: 'Consultoria', other: 'Outro assunto' },
@@ -20,7 +21,7 @@ const l = ({
   en: {
     title: 'Contact', kicker: 'contact', heading: "Let's talk",
     lead: 'A front-end or e-commerce project, a job opening, or just an exchange of ideas: send me a message right here.',
-    formTitle: 'Write your message', formLead: 'Your message comes straight to me. I keep your name, your contact, and the text only to reply, and I delete them whenever you ask.',
+    formTitle: 'Write your message', formLeadWhatsapp: 'The button opens WhatsApp with the message ready, for you to review and send. Nothing is stored on the site.', formLead: 'Your message comes straight to me. I keep your name, your contact, and the text only to reply, and I delete them whenever you ask.',
     name: 'Your name', reply: 'How can I reply to you?', replyPlaceholder: 'Email, LinkedIn, phone…', subject: 'Subject', message: 'Message', messagePlaceholder: 'Tell me a bit about what you need…', send: 'Send message', sending: 'Sending…',
     sent: 'Message sent! I will reply through the contact you left.', invalid: 'Please check the fields: the message needs at least 10 characters.', limited: 'You have already sent several messages today. Please try again tomorrow.', failed: 'I could not send it right now. Please try again in a moment.',
     subjects: { project: 'Project', job: 'Job or opportunity', consulting: 'Consulting', other: 'Something else' },
@@ -30,7 +31,7 @@ const l = ({
   es: {
     title: 'Contacto', kicker: 'contacto', heading: 'Hablemos',
     lead: 'Un proyecto de front-end o e-commerce, una vacante o solo un intercambio de ideas: envíame un mensaje por aquí.',
-    formTitle: 'Escribe tu mensaje', formLead: 'El mensaje me llega directo. Guardo tu nombre, tu contacto y el texto solo para responder, y los borro cuando me lo pidas.',
+    formTitle: 'Escribe tu mensaje', formLeadWhatsapp: 'El botón abre WhatsApp con el mensaje listo, para que lo revises y lo envíes. Nada queda guardado en el sitio.', formLead: 'El mensaje me llega directo. Guardo tu nombre, tu contacto y el texto solo para responder, y los borro cuando me lo pidas.',
     name: 'Tu nombre', reply: '¿Cómo te respondo?', replyPlaceholder: 'Correo, LinkedIn, teléfono…', subject: 'Asunto', message: 'Mensaje', messagePlaceholder: 'Cuéntame un poco sobre lo que necesitas…', send: 'Enviar mensaje', sending: 'Enviando…',
     sent: '¡Mensaje enviado! Te respondo por el contacto que dejaste.', invalid: 'Revisa los campos: el mensaje necesita al menos 10 caracteres.', limited: 'Ya enviaste varios mensajes hoy. Inténtalo de nuevo mañana.', failed: 'No pude enviarlo ahora. Inténtalo de nuevo en un momento.',
     subjects: { project: 'Proyecto', job: 'Vacante u oportunidad', consulting: 'Consultoría', other: 'Otro asunto' },
@@ -61,7 +62,7 @@ const channels = [
       <form id="contact-form" class="slab grid gap-5 p-6 sm:p-8" data-api={api} data-whatsapp={phone.whatsapp} data-greeting={l.greeting} data-about={l.about} data-messages={JSON.stringify(messages)} data-locale={locale}>
         <div>
           <h2 class="text-2xl font-bold">{l.formTitle}</h2>
-          <p class="mt-1 text-sm text-base-content/60">{l.formLead}</p>
+          <p class="mt-1 text-sm text-base-content/60">{api ? l.formLead : l.formLeadWhatsapp} <a class="link" href={localPath(locale, 'privacy')}>{privacy[locale].title}</a></p>
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
           <label class="grid gap-1.5">

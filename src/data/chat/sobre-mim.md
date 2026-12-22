@@ -68,9 +68,9 @@ en: In São Paulo, Brazil.
 es: En São Paulo, Brasil.
 
 ### Ele vai se mudar? Mudança, Europa, Irlanda, relocation, moving, mudarse, trabalhar fora, exterior, onde quer morar, onde quer trabalhar, preferência
-O Gabriel pretende morar na Irlanda ou em países europeus próximos.
-en: Gabriel plans to live in Ireland or nearby European countries.
-es: Gabriel pretende vivir en Irlanda o en países europeos cercanos.
+O Gabriel quer morar fora do Brasil. As opções são Irlanda, Estados Unidos e outros países da Europa.
+en: Gabriel wants to live outside Brazil. The options are Ireland, the United States, and other European countries.
+es: Gabriel quiere vivir fuera de Brasil. Las opciones son Irlanda, Estados Unidos y otros países de Europa.
 
 ### Ele trabalha com e-commerce? VTEX, headless, lojas virtuais
 Sim. É uma das especialidades dele: trabalhou em e-commerces de grande escala como Carrefour, Sam's Club e Suvinil, incluindo lojas headless na VTEX com Next.js e VTEX FastStore.

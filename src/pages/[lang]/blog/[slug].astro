@@ -1,9 +1,10 @@
 ---
+import DraftBadge from '../../../components/DraftBadge.astro';
 import { render } from 'astro:content';
 import { cases } from '../../../data/projects';
 import PostBanner from '../../../components/PostBanner.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { postSlug, postUrl, readingMinutes, postBadge, getPosts, isDraft, DRAFT_LABEL, OUTDATED_LABEL } from '../../../lib/blog';
+import { postSlug, postUrl, readingMinutes, postBadge, getPosts, isDraft, OUTDATED_LABEL } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
 
 export async function getStaticPaths() {
@@ -28,7 +29,7 @@ const company = post.data.case ? cases[locale].find((c) => c.slug === post.data.
       {(postBadge(post, locale) || post.data.outdated || isDraft(post)) && (
         <p class="mt-5 flex flex-wrap items-center gap-2">
           {postBadge(post, locale) && <span class:list={['badge badge-sm font-mono uppercase', postBadge(post, locale)!.isCase ? 'badge-primary' : 'badge-outline']}>{postBadge(post, locale)!.label}</span>}
-          {isDraft(post) && <span class="badge badge-info badge-sm font-mono uppercase">{DRAFT_LABEL[locale]}</span>}
+          <DraftBadge post={post} locale={locale} />
           {post.data.outdated && <span class="badge badge-warning badge-outline badge-sm font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
           {company && <a class="badge badge-outline badge-sm gap-1 font-mono hover:badge-primary" href={localPath(locale, `xp/${company.slug}`)}>{company.client} · {company.period} ↗</a>}
         </p>

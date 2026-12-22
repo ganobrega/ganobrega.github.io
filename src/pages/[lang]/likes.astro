@@ -15,28 +15,21 @@ const l = likes[Astro.params.lang as Locale];
     </div>
   </section>
 
-  <div class="page-shell grid gap-x-14 gap-y-14 py-12 lg:grid-cols-[1.2fr_.8fr] lg:py-16">
-    <div class="space-y-12">
+  <div class="page-shell gap-x-14 py-12 md:columns-2 lg:py-16">
       {l.groups.map((group) => (
-        <section>
-          <h2 class="kicker flex items-center gap-2 border-b border-base-content/80 pb-4 text-sm"><span class:list={[group.icon, 'size-4 text-primary']} aria-hidden="true"></span>{group.title}</h2>
+        <section class="mb-12 break-inside-avoid">
+          <h2 class="kicker flex items-center gap-2 border-b border-base-content/80 pb-4 text-sm"><span class:list={[group.icon, 'size-4 text-primary']} aria-hidden="true"></span>{group.title}</h2>{group.lead && <p class="mt-5 text-base-content/70">{group.lead}</p>}
           <ul>
             {group.items.map((item) => (
-              <li class="group relative border-b border-base-content/15 py-7">
-                <h3 class="text-4xl leading-none font-extrabold tracking-[-0.04em] transition group-hover:text-primary sm:text-5xl">
-                  {item.url ? <a class="after:absolute after:inset-0" href={item.url} rel="noopener">{item.name}</a> : item.name}
+              <li class:list={['relative border-b border-base-content/15 last:border-b-0', item.text ? 'py-7' : 'py-4', item.url && 'group']}>
+                <h3 class="flex items-center gap-3 text-4xl leading-none font-extrabold tracking-[-0.04em] transition group-hover:text-primary">{item.icon && <span class="flex shrink-0 gap-1.5" aria-hidden="true">{[item.icon].flat().map((icon) => <span class:list={[icon, 'size-8 text-primary']}></span>)}</span>}
+                  {item.url ? <a class="after:absolute after:inset-0" href={item.url} rel="noopener">{item.name}</a> : item.name}{item.flag && <span class:list={[item.flag, 'size-6 shrink-0']} aria-hidden="true"></span>}
                 </h3>
-                <p class="mt-3 text-base-content/70">{item.text}</p>
+                {item.text && <p class="mt-3 text-base-content/70">{item.text}</p>}
               </li>
             ))}
           </ul>
         </section>
       ))}
-    </div>
-    <section class="slab p-6 sm:p-8 lg:self-start">
-      <h2 class="kicker mb-5 text-sm">{l.beliefs.title}</h2>
-      <div class="space-y-4 text-lg leading-relaxed">{l.beliefs.text.map((p) => <p>{p}</p>)}</div>
-      <ul class="mt-6 flex flex-wrap gap-2">{l.beliefs.tags.map((tag) => <li class="badge badge-outline font-mono">{tag}</li>)}</ul>
-    </section>
   </div>
 </BaseLayout>

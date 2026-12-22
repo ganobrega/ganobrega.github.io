@@ -1,6 +1,7 @@
 ---
+import DraftBadge from './DraftBadge.astro';
 import type { CollectionEntry } from 'astro:content';
-import { DRAFT_LABEL, isDraft, postBadge, postUrl, readingMinutes } from '../lib/blog';
+import { postBadge, postUrl, readingMinutes } from '../lib/blog';
 import { localPath, type Locale, ui } from '../lib/i18n';
 
 /**
@@ -35,7 +36,7 @@ const button = 'btn btn-circle btn-outline btn-sm disabled:opacity-30';
             <span class="flex items-center justify-between gap-3">
               <span class="trending-rank font-mono text-sm text-primary" aria-hidden="true"></span>
               <span class="flex gap-1.5">
-                {isDraft(post) && <span class="badge badge-info badge-sm font-mono uppercase">{DRAFT_LABEL[locale]}</span>}
+                <DraftBadge post={post} locale={locale} />
                 {badge && <span class:list={['badge badge-sm font-mono uppercase', badge.isCase ? 'badge-primary' : 'badge-outline']}>{badge.label}</span>}
               </span>
             </span>

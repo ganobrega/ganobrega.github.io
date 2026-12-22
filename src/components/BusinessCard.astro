@@ -1,0 +1,115 @@
+---
+// Foto que abre o cartão de visitas em um dialog, com QR code e verso. A foto vem no slot.
+import { phone, services } from '../lib/contact';
+import { localPath, type Locale, ui } from '../lib/i18n';
+
+interface Props { locale: Locale; class?: string }
+const { locale, class: className } = Astro.props;
+const t = ui[locale];
+const l = ({
+  'pt-br': { card: 'Ver cartão de visitas', cardTitle: 'Cartão de visitas', scan: 'Aponte a câmera', qr: 'QR code com o meu contato', save: 'Salvar contato', flip: 'Virar', close: 'Fechar', place: 'São Paulo, Brasil' },
+  en: { card: 'See business card', cardTitle: 'Business card', scan: 'Scan me', qr: 'QR code with my contact', save: 'Save contact', flip: 'Flip', close: 'Close', place: 'São Paulo, Brazil' },
+  es: { card: 'Ver tarjeta de presentación', cardTitle: 'Tarjeta de presentación', scan: 'Apunta la cámara', qr: 'Código QR con mi contacto', save: 'Guardar contacto', flip: 'Girar', close: 'Cerrar', place: 'São Paulo, Brasil' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTEX'];
+---
+<div class={className} data-card>
+  <button type="button" class="group relative block size-full cursor-pointer rounded-full" aria-haspopup="dialog" aria-label={l.card} title={l.card} data-open-card>
+    <slot />
+    <span class="absolute -right-2 -bottom-2 grid size-9 place-items-center rounded-full bg-primary text-primary-content ring-4 ring-base-100" aria-hidden="true"><span class="icon-[lucide--qr-code] size-5"></span></span>
+  </button>
+  <dialog class="card-dialog text-left" aria-label={l.cardTitle}>
+    <div class="card-scene">
+      <div class="card-tilt"><div class="card-flip">
+        {/* A espessura: camadas finas empilhadas entre a frente e o verso. */}
+        {[-3, -2, -1, 0, 1, 2, 3].map((z) => <span class="card-edge rounded-2xl" style={`--z: ${z}px`} aria-hidden="true"></span>)}
+        <div data-front class="card-face grid overflow-hidden rounded-2xl bg-base-content text-base-100 shadow-2xl sm:grid-cols-[1fr_auto]">
+          <div class="flex flex-col justify-between gap-6 p-6 sm:p-8">
+            <p class="self-start rounded-md bg-primary px-3 py-1.5 font-mono text-sm font-semibold text-primary-content" aria-hidden="true">~/ganobrega_</p>
+            <div>
+              <p class="text-4xl leading-none font-extrabold tracking-[-0.05em]">Gabriel Nobrega</p>
+              <p class="mt-2 text-sm opacity-75">{t.role}</p>
+            </div>
+            <ul class="grid gap-2 font-mono text-xs sm:text-sm">
+              {[
+                { icon: 'icon-[lucide--phone]', text: phone.display, href: `tel:${phone.e164}` },
+                { icon: 'icon-[lucide--globe]', text: 'ganobrega.github.io', href: localPath(locale) },
+                { icon: 'icon-[lucide--map-pin]', text: l.place },
+              ].map((item) => <li class="flex items-center gap-2.5"><span class:list={[item.icon, 'size-4 shrink-0']} aria-hidden="true"></span>{item.href ? <a class="hover:underline" href={item.href}>{item.text}</a> : item.text}</li>)}
+            </ul>
+          </div>
+          <div class="m-4 mt-0 flex flex-col items-center gap-2 rounded-xl bg-primary p-3 text-primary-content sm:mt-4 sm:ml-0 sm:justify-center">
+            {/* Preguiçosa: só baixa quando o cartão abre. */}
+            <img class="size-52 rounded-lg" src="/gabriel-nobrega-qr.svg" alt={l.qr} width="208" height="208" loading="lazy" />
+            <p class="text-sm font-bold">{l.scan}</p>
+          </div>
+        </div>
+        <div data-back inert class="card-face card-back flex flex-col items-center justify-center gap-6 rounded-2xl bg-primary p-6 text-center text-primary-content shadow-2xl sm:p-8">
+          <p class="font-mono text-3xl font-semibold tracking-tight sm:text-5xl" aria-hidden="true">~/ganobrega_</p>
+          <p class="max-w-sm text-lg leading-snug font-bold">{services[locale]}</p>
+          <ul class="flex flex-wrap justify-center gap-2 font-mono text-xs">{stack.map((item) => <li class="rounded-full border border-current px-3 py-1">{item}</li>)}</ul>
+        </div>
+      </div></div>
+    </div>
+    <form method="dialog" class="mt-4 flex flex-wrap justify-center gap-2">
+      <a class="btn btn-primary" href="/gabriel-nobrega.vcf"><span class="icon-[lucide--user-plus] size-4" aria-hidden="true"></span>{l.save}</a>
+      <button type="button" class="btn" aria-pressed="false" autofocus data-flip><span class="icon-[lucide--refresh-cw] size-4" aria-hidden="true"></span>{l.flip}</button>
+      <button class="btn">{l.close}</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((root) => {
+    const button = root.querySelector<HTMLElement>('[data-open-card]')!;
+    const dialog = root.querySelector('dialog')!;
+    const flip = dialog.querySelector<HTMLElement>('[data-flip]')!;
+    const card = dialog.querySelector<HTMLElement>('.card-flip')!;
+    let angle = 0;
+    // Marca o lado visível; o escondido sai do teclado e do leitor de tela.
+    const mark = () => {
+      const back = angle % 360 !== 0;
+      flip.setAttribute('aria-pressed', String(back));
+      dialog.querySelector<HTMLElement>('[data-front]')!.inert = back;
+      dialog.querySelector<HTMLElement>('[data-back]')!.inert = !back;
+    };
+    // O anime.js só baixa quando o cartão abre.
+    let tilting = false;
+    const motion = async () => {
+      const lib = await import('../lib/flip');
+      if (!tilting) lib.initTilt(dialog.querySelector<HTMLElement>('.card-scene')!, dialog.querySelector<HTMLElement>('.card-tilt')!);
+      tilting = true;
+      return lib;
+    };
+    flip.addEventListener('click', async () => {
+      angle += 180; // sempre para o mesmo lado, como quem gira o cartão na mão
+      mark();
+      (await motion()).flipTo(card, angle);
+    });
+    dialog.addEventListener('close', async () => {
+      if (!angle) return;
+      angle = 0;
+      mark();
+      (await motion()).setFlip(card, 0);
+    });
+    button.addEventListener('click', () => { dialog.showModal(); void motion(); });
+    // Clique fora do cartão: o alvo é o próprio dialog, porque o fundo faz parte dele.
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  });
+</script>
+
+<style>
+  .card-dialog { margin: auto; width: min(44rem, 100vw); max-width: none; padding: 2rem clamp(1rem, 5vw, 3rem); /* folga para o giro não ser cortado */ overflow-x: hidden; background: none; }
+  .card-dialog::backdrop { background: rgb(0 0 0 / .7); backdrop-filter: blur(4px); }
+  /* Os dois lados ocupam o mesmo espaço; o verso já começa virado. */
+  .card-scene { perspective: 1200px; }
+  .card-tilt, .card-flip { transform-style: preserve-3d; }
+  .card-flip { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .card-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(4px); }
+  .card-back { transform: rotateY(180deg) translateZ(4px); }
+  .card-edge { grid-area: 1 / 1; transform: translateZ(var(--z)); background: color-mix(in oklab, var(--color-primary) 65%, black); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card-dialog[open] { animation: card-in 250ms ease-out; }
+  }
+  @keyframes card-in { from { opacity: 0; transform: translateY(1rem) scale(.96); } }
+</style>

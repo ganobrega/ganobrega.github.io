@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import ChatBot from '../components/ChatBot.svelte';
 import SectionNav from '../components/SectionNav.astro';
 import ThemeToggle from '../components/ThemeToggle.svelte';
+import { privacy, terms } from '../data/legal';
 import likes from '../data/likes';
 import { buildKnowledge } from '../lib/chat/knowledge';
 import { chatLabels } from '../lib/chat/labels';
@@ -10,10 +11,10 @@ import { phone } from '../lib/contact';
 import { localeFromUrl, localeNames, localeShort, locales, localPath, swapLocale, ui, type Locale } from '../lib/i18n';
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean; image?: string; publishedAt?: Date }
+interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean; image?: string; publishedAt?: Date; /** Só o conteúdo: sem menu, chat e rodapé. */ bare?: boolean }
 const locale = localeFromUrl(Astro.url);
 const t = ui[locale];
-const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false, image = '/og/site.png', publishedAt } = Astro.props;
+const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false, image = '/og/site.png', publishedAt, bare = false } = Astro.props;
 const ogImage = new URL(image, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hrefFor = (to: Locale) => alternates[to] ?? swapLocale(Astro.url.pathname, to);
@@ -71,6 +72,9 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -81,7 +85,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Gabriel Nobrega · Artigos" href={new URL('/feed.xml', Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {locales.map((l) => <link rel="alternate" hreflang={l} href={l === locale ? canonical : new URL(hrefFor(l), Astro.site)} />)}
+    {!bare && locales.map((l) => <link rel="alternate" hreflang={l} href={l === locale ? canonical : new URL(hrefFor(l), Astro.site)} />)}
     <title>{title === 'Gabriel Nobrega' ? title : `${title} · Gabriel Nobrega`}</title>
     <meta property="og:site_name" content="Gabriel Nobrega" />
     <meta property="og:type" content={publishedAt ? 'article' : 'website'} />
@@ -104,7 +108,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
   </head>
   <body>
     <a class="btn btn-primary fixed -top-20 left-4 z-50 focus:top-4" href="#content">{t.skip}</a>
-    <header class="sticky top-0 z-40 border-b border-base-300 bg-base-100/85 backdrop-blur">
+    {!bare && <header class="sticky top-0 z-40 border-b border-base-300 bg-base-100/85 backdrop-blur">
       <div class="navbar page-shell min-h-16">
         <div class="navbar-start">
           <a class="font-mono text-[15px] font-semibold tracking-tight" href={localPath(locale)} aria-label="Gabriel Nobrega — home"><span class="text-base-content/45">~/</span>ganobrega<span class="caret" aria-hidden="true">_</span></a>
@@ -134,13 +138,13 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
           </div>
         </div>
       </div>
-    </header>
-    <div id="chat-popover" popover class="chat-popover slab overflow-hidden p-0" aria-label={chatT.title}>
+    </header>}
+    {!bare && <div id="chat-popover" popover class="chat-popover slab overflow-hidden p-0" aria-label={chatT.title}>
       <ChatBot client:idle knowledge={knowledge} locale={locale} labels={chatT} />
-    </div>
+    </div>}
     <main id="content"><slot /></main>
-    <SectionNav />
-    <footer class="mt-24 border-t border-base-300">
+    {!bare && <SectionNav />}
+    {!bare && <footer class="mt-24 border-t border-base-300">
       <div class="page-shell grid gap-12 py-14 lg:grid-cols-[1.2fr_1fr]">
         <div class="space-y-4">
           <p class="text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">{t.footerCta}</p>
@@ -165,9 +169,10 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
       </div>
       <div class="page-shell flex flex-wrap justify-between gap-2 border-t border-base-300 py-6 font-mono text-xs text-base-content/50">
         <p>© {new Date().getFullYear()} Gabriel Nobrega</p>
+        <p class="flex gap-4"><a class="hover:text-primary" href={localPath(locale, 'privacy')}>{privacy[locale].title}</a><a class="hover:text-primary" href={localPath(locale, 'terms')}>{terms[locale].title}</a></p>
         <p>{t.footer}</p>
       </div>
       <p class="page-shell -mt-3 pb-6 font-mono text-[0.7rem] leading-relaxed text-base-content/40">{t.legal}</p>
-    </footer>
+    </footer>}
   </body>
 </html>

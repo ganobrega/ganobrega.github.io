@@ -1,8 +1,10 @@
 ---
-import about, { clients, skillYears } from '../../data/about';
+import about, { age, clients, skillYears } from '../../data/about';
 import likes from '../../data/likes';
 import { cases } from '../../data/projects';
+import BusinessCard from '../../components/BusinessCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, postUrl } from '../../lib/blog';
 import { phone } from '../../lib/contact';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
@@ -10,9 +12,9 @@ const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = abo
 const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
 const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
 const labels = ({
-  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
-  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
-  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', year: 'año', years: 'años', otherSkills: 'también uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
+  'pt-br': { goals: 'meus objetivos', now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
+  en: { goals: 'my goals', now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
+  es: { goals: 'mis objetivos', now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', year: 'año', years: 'años', otherSkills: 'también uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 // Competências com os anos contados pelos empregos; as que não aparecem em nenhuma stack ficam sem barra.
 const skillRows = skillYears(me.jobs, me.skills);
@@ -31,52 +33,50 @@ const xp = ({
   en: { unit: yearsInMarket === 1 ? 'year in the industry' : 'years in the industry', since: `since ${fy}, across ${me.jobs.length} companies`, clients: 'clients and brands', clientsSub: 'in retail, beauty, health, media, and education' },
   es: { unit: yearsInMarket === 1 ? 'año de experiencia' : 'años de experiencia', since: `desde ${fy}, en ${me.jobs.length} empresas`, clients: 'clientes y marcas', clientsSub: 'de retail, belleza, salud, medios y educación' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
+// Artigo sobre a mudança: no idioma da página ou, sem tradução, em português. O link só aparece se ele estiver publicado.
+const goalPosts = (await getPosts()).filter((p) => p.data.translationKey === 'objetivo-irlanda');
+const goals = goalPosts.find((p) => p.data.locale === locale) ?? goalPosts.find((p) => p.data.locale === 'pt-br');
 const caseFor = (company: string) => cases[locale].find((c) => c.company === company);
-const links = [
-  { label: t.talkWhatsapp, href: phone.whatsapp, icon: 'icon-[simple-icons--whatsapp]', primary: true, external: true },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]', external: true },
-  { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]', external: true },
-  { label: 'X', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]', external: true },
-  { label: likes[locale].title, href: localPath(locale, 'likes'), icon: 'icon-[lucide--heart]', external: false },
-  { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]', external: false },
+const socials = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]' },
+  { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]' },
+  { label: 'X', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]' },
+];
+const pages = [
+  { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]' },
+  { label: likes[locale].title, href: localPath(locale, 'likes'), icon: 'icon-[lucide--heart]' },
 ];
 ---
 <BaseLayout title={t.aboutTitle} description={me.bio[0]}>
   <section class="page-section page-shell grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
     <div class="space-y-6 lg:self-start lg:[@media(min-height:62rem)]:sticky lg:[@media(min-height:62rem)]:top-24">
-      <figure class="relative size-40 sm:size-48">
+      <BusinessCard locale={locale} class="size-40 sm:size-48">
         <span class="absolute inset-0 translate-x-2 translate-y-2 rounded-full bg-primary" aria-hidden="true"></span>
-        <img class="relative size-full rounded-full border-2 border-base-content object-cover" src="/images/gabriel.jpg" alt={{ 'pt-br': 'Foto de Gabriel Nobrega', en: 'Photo of Gabriel Nobrega', es: 'Foto de Gabriel Nobrega' }[locale]} width="640" height="640" loading="eager" decoding="async" />
-      </figure>
+        <img class="relative size-full rounded-full border-2 border-base-content object-cover" src="/images/gabriel.jpg" alt="" width="640" height="640" loading="eager" decoding="async" />
+      </BusinessCard>
       <p class="kicker"><span class="kicker-index">$</span> whoami</p>
       <h1 class="section-title">{t.aboutTitle}</h1>
       <dl class="slab space-y-3 p-5 font-mono text-sm">
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> name</dt><dd class="font-semibold">Gabriel Nobrega de Azevedo</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> role</dt><dd class="font-semibold">{me.headline}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> age</dt><dd>{age()} {{ 'pt-br': 'anos', en: 'years old', es: 'años' }[locale]}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> location</dt><dd class="flex items-center gap-1.5"><span class="icon-[circle-flags--br] size-4 shrink-0" aria-hidden="true"></span>{me.location}</dd></div>
-        <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--us] size-4" aria-hidden="true"></span></span>{me.relocation}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> heritage</dt><dd class="flex items-center gap-1.5"><span class="flex shrink-0 -space-x-1"><span class="icon-[circle-flags--it] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--pt] size-4" aria-hidden="true"></span></span>{me.heritage}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--us] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span></span>{me.relocation}</dd>{goals && <dd><a class="link link-hover text-primary" href={postUrl(goals)}>{labels.goals} →</a></dd>}</div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> company</dt><dd><a class="link link-hover hover:text-primary" href="https://nobrega.tech" rel="noopener">nobrega.tech ↗</a></dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> focus</dt><dd>e-commerce · web · mobile</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> languages</dt><dd class="flex flex-wrap gap-x-4 gap-y-1">{me.languages.map((lang) => <span class="inline-flex items-center gap-1.5"><span class:list={[lang.icon, 'size-4 shrink-0']} aria-hidden="true"></span>{lang.name}</span>)}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> contact</dt><dd><a class="hover:text-primary" href={`tel:${phone.e164}`}>{phone.display}</a><span class="caret" aria-hidden="true">_</span></dd></div>
       </dl>
-      <ul class="grid w-full max-w-sm gap-3.5 pt-2" aria-label="Links">
-        {links.map((link) => (
-          <li>
-            <a
-              class:list={[
-                'btn btn-lg btn-block group relative rounded-full border-2 px-14 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-0 active:shadow-none',
-                link.primary ? 'btn-primary hover:shadow-[5px_5px_0_0_var(--color-base-content)]' : 'btn-outline hover:shadow-[5px_5px_0_0_var(--color-primary)]',
-              ]}
-              href={link.href}
-              rel={link.external ? 'me noopener' : undefined}
-            >
-              <span class:list={['absolute left-2 grid size-10 place-items-center rounded-full', link.primary ? 'bg-primary-content/15' : 'bg-base-200']} aria-hidden="true"><span class:list={[link.icon, 'size-5']}></span></span>
-              {link.label}
-              <span class="icon-[lucide--arrow-up-right] absolute right-5 size-4 opacity-40 transition group-hover:opacity-100" aria-hidden="true"></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <nav class="space-y-3" aria-label="Links">
+        <a class="btn btn-primary btn-block gap-2" href={phone.whatsapp} rel="me noopener"><span class="icon-[simple-icons--whatsapp] size-5" aria-hidden="true"></span>{t.talkWhatsapp}</a>
+        <ul class="grid grid-cols-3 gap-2 sm:gap-3">
+          {socials.map((link) => <li><a class="btn btn-outline btn-block gap-1.5 px-1" href={link.href} rel="me noopener"><span class:list={[link.icon, 'size-4 shrink-0']} aria-hidden="true"></span>{link.label}</a></li>)}
+        </ul>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 pt-2 font-mono text-sm">
+          {pages.map((link) => <li><a class="inline-flex items-center gap-2 hover:text-primary" href={link.href}><span class:list={[link.icon, 'size-4 text-primary']} aria-hidden="true"></span>{link.label}</a></li>)}
+        </ul>
+      </nav>
     </div>
 
     <div class="space-y-14">

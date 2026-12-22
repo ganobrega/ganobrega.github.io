@@ -1,9 +1,10 @@
 ---
 // A página do blog. Coluna de categorias e assuntos; posts e cases.
 // Os filtros ficam na URL (?c=categoria, ?t=assunto); sem JavaScript, a lista aparece inteira.
+import DraftBadge from '../../../components/DraftBadge.astro';
 import { cases } from '../../../data/projects';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { CATEGORY_LABELS, DRAFT_LABEL, getPosts, isDraft, OUTDATED_LABEL, postBadge, postCategory, postUrl, postsOrFallback, readingMinutes, tagSlug } from '../../../lib/blog';
+import { CATEGORY_LABELS, getPosts, isDraft, OUTDATED_LABEL, postBadge, postCategory, postUrl, postsOrFallback, readingMinutes, tagSlug } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 
@@ -22,6 +23,9 @@ const l = ({
   en: { title: 'Blog', lead: 'What I have learned building for the web: behind the scenes of real projects, technical decisions, and the tools I use every day.', posts: 'all posts', all: 'All', filters: 'Filter posts', categories: 'categories', topics: 'topics', rss: 'Subscribe via RSS' },
   es: { title: 'Blog', lead: 'Lo que aprendí construyendo para la web: detrás de escena de proyectos reales, decisiones técnicas y las herramientas que uso en el día a día.', posts: 'todos los posts', all: 'Todos', filters: 'Filtrar posts', categories: 'categorías', topics: 'temas', rss: 'Suscribirse por RSS' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
+// Filtro de rascunhos: só existe no `pnpm dev`, porque o site publicado não tem rascunhos.
+const status = (p: (typeof list)[number]) => !isDraft(p) ? 'published' : p.data.reviewed ? 'reviewed' : 'draft';
+const views = import.meta.env.DEV ? ([['', 'Todos'], ['published reviewed', 'Prontos'], ['published', 'Publicados'], ['reviewed', 'Revisados'], ['draft', 'Em andamento']] as const) : [];
 const label = 'mb-3 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55';
 const row = 'flex items-center justify-between gap-3 rounded-field px-3 py-2 font-medium transition hover:bg-base-200 aria-[current]:bg-base-content aria-[current]:text-base-100';
 ---
@@ -63,13 +67,20 @@ const row = 'flex items-center justify-between gap-3 rounded-field px-3 py-2 fon
     <section aria-labelledby="posts-heading">
       <h2 id="posts-heading" class="kicker border-b border-base-content/80 pb-4 text-sm" aria-live="polite"><span data-filter-name data-default={l.posts}>{l.posts}</span> <span class="text-base-content/40">(<span data-filter-count>{list.length}</span>)</span></h2>
       {fallback && <p class="mt-4 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}
+      {views.length > 0 && (
+        <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Situação dos posts (só no desenvolvimento)">
+          {views.map(([value, text]) => (
+            <button type="button" class="btn btn-sm aria-pressed:btn-primary" data-view={value} aria-pressed={value === '' ? 'true' : 'false'}>{text}<span class="font-mono text-xs opacity-60">{list.filter((p) => !value || value.split(' ').includes(status(p))).length}</span></button>
+          ))}
+        </div>
+      )}
       <ol>
         {list.map((p) => (
-          <li class="border-b border-base-content/15" data-post={[`c=${postCategory(p)}`, ...p.data.tags.map((tag) => `t=${tagSlug(tag)}`)].join(' ')}>
+          <li class="border-b border-base-content/15" data-status={import.meta.env.DEV ? status(p) : undefined} data-post={[`c=${postCategory(p)}`, ...p.data.tags.map((tag) => `t=${tagSlug(tag)}`)].join(' ')}>
             <article class="group relative py-9">
               <p class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-base-content/55">
                 {postBadge(p, locale) && <span class:list={['badge badge-sm uppercase', postBadge(p, locale)!.isCase ? 'badge-primary' : 'badge-outline']}>{postBadge(p, locale)!.label}</span>}
-                {isDraft(p) && <span class="badge badge-info badge-sm uppercase">{DRAFT_LABEL[locale]}</span>}
+                <DraftBadge post={p} locale={locale} />
                 {p.data.outdated && <span class="badge badge-warning badge-outline badge-sm uppercase">{OUTDATED_LABEL[locale]}</span>}
                 <time datetime={p.data.publishedAt.toISOString()}>{df.format(p.data.publishedAt)}</time>
                 <span class="inline-flex items-center gap-1"><span class="icon-[lucide--clock] size-3.5" aria-hidden="true"></span>{readingMinutes(p.body)} {t.minute}</span>
@@ -99,7 +110,13 @@ const row = 'flex items-center justify-between gap-3 rounded-field px-3 py-2 fon
     const matches = posts.filter((post) => post.dataset.post!.split(' ').includes(wanted));
     // Filtro vazio ou desconhecido: mostra tudo.
     const filter = matches.length ? wanted : '';
-    const visible = filter ? matches : posts;
+    let visible = filter ? matches : posts;
+    if (import.meta.env.DEV) {
+      // A escolha fica guardada, para não precisar refazer a cada visita.
+      const view = localStorage.getItem('blog-view') ?? '';
+      if (view) visible = visible.filter((post) => view.split(' ').includes(post.dataset.status!));
+      document.querySelectorAll<HTMLElement>('[data-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+    }
     posts.forEach((post) => { post.hidden = !visible.includes(post); });
     links.forEach((link) => {
       if (link.dataset.filter === filter) link.setAttribute('aria-current', 'true');
@@ -118,6 +135,12 @@ const row = 'flex items-center justify-between gap-3 rounded-field px-3 py-2 fon
     const heading = document.querySelector('#posts-heading')!;
     if (heading.getBoundingClientRect().top < 0) heading.scrollIntoView();
   }));
+  if (import.meta.env.DEV) {
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach((button) => button.addEventListener('click', () => {
+      localStorage.setItem('blog-view', button.dataset.view!);
+      apply();
+    }));
+  }
   addEventListener('popstate', apply);
   apply();
 </script>

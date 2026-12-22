@@ -1,11 +1,12 @@
 ---
+import DraftBadge from '../../components/DraftBadge.astro';
 import ProjectFilter from '../../components/ProjectFilter.svelte';
 import SideProjectCard from '../../components/SideProjectCard.astro';
 import TrendingPosts from '../../components/TrendingPosts.astro';
 import { companyProjects } from '../../data/company-projects';
 import projects from '../../data/projects';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { postUrl, postsOrFallback, postBadge, getPosts, isDraft, DRAFT_LABEL, OUTDATED_LABEL } from '../../lib/blog';
+import { postUrl, postsOrFallback, postBadge, getPosts, OUTDATED_LABEL } from '../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
 
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
@@ -33,9 +34,9 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
         <h1 class="text-7xl leading-[.85] font-extrabold tracking-[-0.06em] sm:text-8xl lg:text-[8.5rem]">Gabriel<br /><span class="marker">Nobrega</span><span class="text-primary">.</span></h1>
         <p class="max-w-xl text-xl leading-snug text-base-content/75 sm:text-2xl">{t.lead}</p>
         <ul class="flex flex-col items-start gap-2 pt-2 text-xl font-bold sm:text-2xl">
-          <li><a class="link link-primary link-hover" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a></li>
+          <li><a class="link link-primary link-hover" href={localPath(locale, 'blog')}>{t.readNews} <span aria-hidden="true">→</span></a></li>
+          <li><a class="link link-hover" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a></li>
           <li><a class="link link-hover" href={localPath(locale, 'about')}>{({ 'pt-br': 'Sobre mim', en: 'About me', es: 'Sobre mí' })[locale]} <span aria-hidden="true">→</span></a></li>
-          <li><a class="link link-hover" href={localPath(locale, 'blog')}>{t.writing} <span aria-hidden="true">→</span></a></li>
         </ul>
       </div>
 
@@ -88,7 +89,7 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
               <span class="font-mono text-sm text-primary">{String(index + 1).padStart(2, '0')}</span>
               <time class="font-mono text-sm text-base-content/50" datetime={post.data.publishedAt.toISOString()}>{format.format(post.data.publishedAt)}</time>
               <span>
-                {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}{isDraft(post) && <span class="badge badge-info badge-sm mb-2 ms-1.5 font-mono uppercase">{DRAFT_LABEL[locale]}</span>}{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
+                {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}<DraftBadge post={post} locale={locale} class="mb-2 ms-1.5" />{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
                 <span class="block text-2xl leading-tight font-bold tracking-tight transition group-hover:text-primary">{post.data.title}</span>
                 <span class="mt-2 block text-base-content/65">{post.data.description}</span>
               </span>

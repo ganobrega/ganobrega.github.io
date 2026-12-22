@@ -1,0 +1,25 @@
+---
+import { legalUpdated, privacy, terms } from '../data/legal';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localPath, type Locale } from '../lib/i18n';
+
+interface Props { locale: Locale; page: 'privacy' | 'terms' }
+const { locale, page } = Astro.props;
+const doc = { privacy, terms }[page][locale];
+const other = page === 'privacy' ? { path: 'terms', title: terms[locale].title } : { path: 'privacy', title: privacy[locale].title };
+const updated = { 'pt-br': 'Atualizado em', en: 'Updated on', es: 'Actualizado el' }[locale];
+const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(legalUpdated);
+---
+<BaseLayout title={doc.title} description={doc.lead}>
+  <article class="page-section mx-auto w-full max-w-3xl px-5 sm:px-8">
+    <header class="mb-12 border-b border-base-content/80 pb-10">
+      <p class="kicker"><span class="kicker-index">$</span> {page} <span class="kicker-index">·</span> {updated} <time datetime={legalUpdated.toISOString()}>{date}</time></p>
+      <h1 class="section-title mt-5">{doc.title}<span class="text-primary">.</span></h1>
+      <p class="mt-6 text-xl leading-relaxed text-base-content/70">{doc.lead}</p>
+    </header>
+    <div class="article-prose">
+      {doc.sections.map((section) => <><h2>{section.title}</h2>{section.body.map((text) => <p set:html={text} />)}</>)}
+    </div>
+    <p class="mt-12 border-t border-base-300 pt-6"><a class="link link-primary link-hover font-bold" href={localPath(locale, other.path)}>{other.title} →</a></p>
+  </article>
+</BaseLayout>

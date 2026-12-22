@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <path d="M340 200H450M450 200C540 200 520 80 620 80H760M450 200H760M450 200C540 200 520 320 620 320H760" fill="none" stroke="var(--color-base-300)" stroke-width="8" stroke-linecap="round"/>
+  <g fill="var(--color-base-content)"><circle cx="400" cy="200" r="10"/><circle cx="620" cy="80" r="10"/><circle cx="560" cy="200" r="10"/><circle cx="660" cy="200" r="10"/><circle cx="700" cy="320" r="10"/></g>
+  <path d="M110 100V300C110 330 160 350 220 350S330 330 330 300V100" fill="var(--color-base-100)" stroke="var(--color-base-content)" stroke-width="5"/>
+  <path d="M110 167C110 197 160 217 220 217S330 197 330 167M110 234C110 264 160 284 220 284S330 264 330 234" fill="none" stroke="var(--color-base-content)" stroke-width="5"/>
+  <ellipse cx="220" cy="100" rx="110" ry="50" fill="var(--color-primary)"/>
+  <path d="M836 32L878 56V104L836 128L794 104V56z" fill="none" stroke="var(--color-base-content)" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="836" cy="80" r="16" fill="var(--color-base-content)"/>
+  <path d="M794 176H878M794 200H916M794 224H854" fill="none" stroke="var(--color-base-content)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M794 344C794 296 836 296 836 320S878 344 878 296" fill="none" stroke="var(--color-base-content)" stroke-width="14" stroke-linecap="round"/>
+  <g fill="var(--color-base-300)"><rect x="970" y="66" width="150" height="28" rx="8"/><rect x="970" y="186" width="150" height="28" rx="8"/><rect x="970" y="306" width="150" height="28" rx="8"/></g>
+  <g fill="var(--color-primary)"><rect x="970" y="66" width="84" height="28" rx="8"/><rect x="970" y="186" width="84" height="28" rx="8"/><rect x="970" y="306" width="84" height="28" rx="8"/></g>
+</svg>

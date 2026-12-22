@@ -1,0 +1,9 @@
+---
+// Selos de rascunho: "Rascunho" e, quando `reviewed: true`, também "Revisado". Só aparecem no `pnpm dev`.
+import type { CollectionEntry } from 'astro:content';
+import { DRAFT_LABEL, isDraft, REVIEWED_LABEL } from '../lib/blog';
+import type { Locale } from '../lib/i18n';
+
+const { post, locale, class: extra } = Astro.props as { post: CollectionEntry<'blog'>; locale: Locale; class?: string };
+---
+{isDraft(post) && <span class:list={['badge badge-info badge-sm font-mono uppercase', extra]}>{DRAFT_LABEL[locale]}</span>}{isDraft(post) && post.data.reviewed && <span class:list={['badge badge-success badge-sm font-mono uppercase', extra]}>{REVIEWED_LABEL[locale]}</span>}

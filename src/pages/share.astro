@@ -1,0 +1,114 @@
+---
+// Página de destino dos anúncios e do link da bio: poucos botões, sem menu nem rodapé.
+// Em cada anúncio, use um endereço com a origem: /share/?utm_source=Instagram
+// Um endereço só para os três idiomas: abre no do navegador, ou no de ?lang=en.
+import BusinessCard from '../components/BusinessCard.astro';
+import { privacy, terms } from '../data/legal';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { phone, services } from '../lib/contact';
+import { localeNames, localeShort, locales, localPath, type Locale, ui } from '../lib/i18n';
+
+const copy = {
+  'pt-br': {
+    whatsapp: 'Conte o seu projeto e fale direto comigo', message: 'Olá, Gabriel! Vi a sua página e quero conversar sobre um projeto.', from: 'Vim por:',
+    portfolio: 'Ver o que já fiz', contact: 'Prefiro escrever por formulário', blog: 'Ler os artigos', profiles: 'Perfis',
+  },
+  en: {
+    whatsapp: 'Tell me about your project and talk directly to me', message: 'Hi, Gabriel! I saw your page and want to talk about a project.', from: 'I came from:',
+    portfolio: 'See what I have built', contact: 'I would rather use a form', blog: 'Read the articles', profiles: 'Profiles',
+  },
+  es: {
+    whatsapp: 'Cuéntame tu proyecto y habla directo conmigo', message: '¡Hola, Gabriel! Vi tu página y quiero conversar sobre un proyecto.', from: 'Vengo de:',
+    portfolio: 'Ver lo que ya hice', contact: 'Prefiero escribir por formulario', blog: 'Leer los artículos', profiles: 'Perfiles',
+  },
+} satisfies Record<Locale, Record<string, string>>;
+
+const linksFor = (locale: Locale) => [
+  { label: copy[locale].portfolio, href: localPath(locale, 'portfolio'), icon: 'icon-[lucide--layout-grid]' },
+  // Sem a API, o formulário também abre o WhatsApp: o botão só repetiria o de cima.
+  ...(import.meta.env.PUBLIC_API_URL ? [{ label: copy[locale].contact, href: localPath(locale, 'contact'), icon: 'icon-[lucide--send]' }] : []),
+  { label: copy[locale].blog, href: localPath(locale, 'blog'), icon: 'icon-[lucide--newspaper]' },
+];
+const profiles = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]' },
+  { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]' },
+  { label: 'X', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]' },
+];
+---
+<BaseLayout title="Links" description={services['pt-br']} noindex bare>
+  {/* Antes do conteúdo, para o idioma certo já aparecer na primeira pintura. Sem JavaScript, fica em português. */}
+  <script is:inline>
+    (() => {
+      const pick = (tag) => (/^pt/i.test(tag) ? 'pt-br' : /^es/i.test(tag) ? 'es' : /^en/i.test(tag) ? 'en' : undefined);
+      const asked = pick(new URLSearchParams(location.search).get('lang') ?? '');
+      document.documentElement.lang = asked ?? navigator.languages.map(pick).find(Boolean) ?? 'en';
+    })();
+  </script>
+  {locales.map((locale) => {
+    const t = ui[locale];
+    const l = copy[locale];
+    return (
+      <div class="share relative min-h-dvh place-items-center overflow-hidden px-5 py-10" data-lang={locale} lang={locale}>
+        <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+        <div class="relative flex w-full max-w-md flex-col items-center text-center">
+          <BusinessCard locale={locale}>
+            <img class="size-24 rounded-full object-cover ring-2 ring-primary ring-offset-4 ring-offset-base-100 transition group-hover:scale-105" src="/images/gabriel.jpg" alt="" width="96" height="96" />
+          </BusinessCard>
+          <h1 class="mt-6 text-4xl leading-none font-extrabold tracking-[-0.05em]">Gabriel Nobrega<span class="text-primary">.</span></h1>
+          <p class="mt-3 font-mono text-sm text-base-content/70">{t.role}</p>
+          <p class="mt-3 text-lg leading-snug text-base-content/80">{services[locale]}</p>
+
+          <a data-whatsapp class="btn btn-primary mt-8 h-auto w-full justify-start gap-4 px-5 py-4 text-left" href={`${phone.whatsapp}?text=${encodeURIComponent(l.message)}`} data-message={l.message} data-from={l.from} rel="noopener">
+            <span class="icon-[simple-icons--whatsapp] size-7 shrink-0" aria-hidden="true"></span>
+            <span class="leading-snug"><span class="block text-lg font-bold">{t.talkWhatsapp}</span><span class="block text-sm font-normal">{l.whatsapp}</span></span>
+          </a>
+          <ul class="mt-3 grid w-full gap-3">
+            {linksFor(locale).map((link) => (
+              <li>
+                <a class="slab slab-hover flex min-h-14 items-center gap-4 px-5 py-3 text-left font-bold" href={link.href}>
+                  <span class:list={[link.icon, 'size-5 shrink-0 text-primary']} aria-hidden="true"></span>{link.label}
+                  <span class="ms-auto text-base-content/40" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <ul class="mt-8 flex gap-2" aria-label={l.profiles}>
+            {profiles.map((p) => <li><a class="btn btn-ghost btn-circle" href={p.href} rel="me noopener" aria-label={p.label} title={p.label}><span class:list={[p.icon, 'size-5']} aria-hidden="true"></span></a></li>)}
+          </ul>
+          <nav class="mt-4 flex gap-1 font-mono" aria-label={t.language}>
+            {locales.map((to) => <button type="button" class:list={['btn btn-ghost btn-sm font-normal', to === locale && 'text-primary']} lang={to} title={localeNames[to]} aria-pressed={to === locale} data-set-lang={to}>{localeShort[to]}</button>)}
+          </nav>
+          <p class="mt-4 flex gap-4 font-mono text-xs text-base-content/60"><a class="hover:text-primary" href={localPath(locale, 'privacy')}>{privacy[locale].title}</a><a class="hover:text-primary" href={localPath(locale, 'terms')}>{terms[locale].title}</a></p>
+        </div>
+      </div>
+    );
+  })}
+</BaseLayout>
+
+<script>
+  // ?utm_source=Instagram&utm_campaign=Checkout: a origem entra na mensagem, à vista de quem envia.
+  const params = new URLSearchParams(location.search);
+  const origin = ['utm_source', 'utm_campaign']
+    .map((key) => (params.get(key) ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 40))
+    .filter(Boolean)
+    .join(' / ');
+  if (origin) document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]').forEach((a) => {
+    const url = new URL(a.href);
+    url.searchParams.set('text', `${a.dataset.message}\n\n${a.dataset.from} ${origin}`);
+    a.href = url.href;
+  });
+  document.querySelectorAll<HTMLElement>('[data-set-lang]').forEach((button) => button.addEventListener('click', () => {
+    const to = button.dataset.setLang!;
+    document.documentElement.lang = to;
+    // O botão clicado some junto com o idioma anterior: o foco vai para o equivalente.
+    document.querySelector<HTMLElement>(`[data-lang="${to}"] [data-set-lang="${to}"]`)?.focus();
+  }));
+</script>
+
+<style>
+  .share { display: none; }
+  :global(html[lang="pt-br"]) .share[data-lang="pt-br"],
+  :global(html[lang="en"]) .share[data-lang="en"],
+  :global(html[lang="es"]) .share[data-lang="es"] { display: grid; }
+</style>

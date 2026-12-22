@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <rect x="80" y="46" width="430" height="308" rx="24" fill="var(--color-base-100)" stroke="var(--color-base-content)" stroke-opacity=".35" stroke-width="4"/>
+  <g fill="none" stroke="var(--color-base-content)" stroke-opacity=".4" stroke-width="14" stroke-linecap="round">
+    <path d="M122 92H262M166 126H330M210 160H380M254 194H466M298 228H410M210 262H290M166 296H236"/>
+  </g>
+  <path d="M122 126V308M166 160V262M210 194V228" fill="none" stroke="var(--color-base-content)" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+  <path d="M552 200H644M614 170L644 200L614 230" fill="none" stroke="var(--color-primary)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="690" y="46" width="430" height="308" rx="24" fill="var(--color-base-100)" stroke="var(--color-base-content)" stroke-width="4"/>
+  <path d="M738 110H930M738 170H870" fill="none" stroke="var(--color-base-content)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M738 230H1010" fill="none" stroke="var(--color-primary)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M738 290H830" fill="none" stroke="var(--color-base-content)" stroke-width="18" stroke-linecap="round"/>
+</svg>

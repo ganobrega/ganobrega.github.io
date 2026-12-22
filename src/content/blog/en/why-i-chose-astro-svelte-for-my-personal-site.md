@@ -1,5 +1,5 @@
 ---
-title: "Why I chose Astro for my personal site"
+title: "Why I chose Astro + Svelte for my personal site"
 description: "Jekyll, Hugo, Eleventy, Astro, SvelteKit, Nuxt, TanStack Start, or Next.js? I built the same site with each generator and measured the JavaScript that reaches the browser, the packages installed, and the costs almost nobody counts."
 publishedAt: 2026-12-21
 locale: en
