@@ -37,6 +37,8 @@ Então escrevi o mesmo Worker da Cloudflare em JavaScript, Rust e Go. Ele recebe
 
 Ninguém repete o mesmo tempo duas vezes. Mesmo assim, dá para ver: o Rust empatou com o JavaScript. E o Go aparece duas vezes, junto dos outros e lá no fim, com **o mesmo código**.
 
+Em desenvolvimento, o Go parece o mais rápido de todos. Na prática, dentro do Worker, ele só dá mais voltas para chegar ao mesmo lugar.
+
 ## Por que não usar Rust ou Go como WASM?
 
 Porque o JavaScript já está em casa. Quando ele lê um JSON, quem trabalha é o código nativo do motor. O WASM chega de fora, passa por uma camada de JavaScript para falar com a plataforma e, no fim, disputa com algo que já era rápido.
