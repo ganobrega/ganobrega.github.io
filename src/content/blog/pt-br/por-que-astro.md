@@ -1,6 +1,6 @@
 ---
 title: "Por que escolhi Astro para este site"
-description: "Hugo, Jekyll, Eleventy, React, Vue, SvelteKit, Next.js ou Astro? A comparação que fiz antes de montar este portfólio, com o JavaScript que cada um manda para o navegador e os custos que quase ninguém coloca na conta."
+description: "Jekyll, Hugo, Eleventy, Astro, SvelteKit, Nuxt ou Next.js? Montei o mesmo site em cada gerador e medi o JavaScript que chega ao navegador, os pacotes instalados e os custos que quase ninguém coloca na conta."
 publishedAt: 2026-12-21
 locale: pt-br
 translationKey: choosing-astro
@@ -10,89 +10,138 @@ tags: [Astro, Svelte, Next.js, SSG, WebPerf]
 
 Trabalho com **Next.js** e **React** no dia a dia, mas este site é feito com **Astro**, e o pouco que é interativo usa **Svelte**. O motivo: o site é quase todo conteúdo, em três idiomas, com algumas partes interativas (o filtro de projetos, o tema e o chat ⚡) e hospedado no GitHub Pages, onde não existe servidor.
 
-## Comparando com outras opções
+Antes de escolher, montei o mesmo site em cada gerador de site estático que eu consideraria e medi. Este artigo mostra os números.
+
+## Comparando as opções
 
 <div class="table-wrap">
 
-| Opção | Precisa de build? | Precisa de Node.js? | Layout compartilhado | HTML completo para buscadores | Partes interativas |
-| --- | --- | --- | --- | --- | --- |
-| Jekyll | Sim (o GitHub Pages roda sozinho) | Não, pede Ruby | Sim, montado no build | Sim | Scripts à parte |
-| Hugo | Sim | Não, é um binário | Sim, montado no build | Sim | Scripts à parte |
-| Eleventy | Sim | Sim | Sim, montado no build | Sim | Integração manual |
-| **Astro (este site)** | Sim | Sim | Sim, com componentes | Sim | Ilhas de qualquer framework |
-| React, Vue, Svelte (SPA) | Sim | Sim | Sim, com componentes | Não | O site inteiro |
-| Next.js, Nuxt, SvelteKit | Sim | Sim | Sim, com componentes | Sim | O site inteiro hidrata |
+| Gerador | Linguagem do build | Layout compartilhado | HTML completo para buscadores | Partes interativas |
+| --- | --- | --- | --- | --- |
+| Jekyll | Ruby (o GitHub Pages roda sozinho) | Sim, com templates | Sim | Scripts à parte |
+| Hugo | Nenhuma, é um binário em Go | Sim, com templates | Sim | Scripts à parte |
+| Eleventy | Node.js | Sim, com templates | Sim | Integração manual |
+| **Astro (este site)** | Node.js | Sim, com componentes | Sim | Ilhas de qualquer framework |
+| SvelteKit | Node.js | Sim, com componentes | Sim | A página inteira hidrata |
+| Nuxt | Node.js | Sim, com componentes | Sim | A página inteira hidrata |
+| Next.js | Node.js | Sim, com componentes | Sim | A página inteira hidrata |
 
 </div>
 
+Todos geram HTML pronto no build. A diferença está no que vem junto: os três primeiros não mandam nada além do que você escrever, e os três últimos mandam o framework inteiro para o navegador, para "hidratar" a página, ou seja, reconstruir nela os componentes que já vieram renderizados.
+
+## O teste: o mesmo site em cada gerador
+
+Para comparar só o que cada ferramenta acrescenta, escrevi o mesmo site em todas:
+
+- **Duas páginas:** uma home com um link e um artigo com título e seis parágrafos, com o mesmo layout e o mesmo CSS.
+- **Um botão "Curtir" com contador**, feito do jeito natural de cada uma: ilha Svelte no Astro (`client:load`), componente Svelte no SvelteKit, componente Vue no Nuxt, client component React no Next.js e um script de três linhas no Eleventy.
+- **Build estático de cada um:** `astro build`, `output: 'export'` no Next.js, `nuxt generate` no Nuxt e `adapter-static` no SvelteKit.
+
+Depois abri a página do artigo num Chrome headless, somei todo o JavaScript que ela baixa (arquivos externos e scripts inline, com gzip) e cliquei no botão para confirmar que a hidratação funcionou. Versões mais recentes em dezembro de 2026, instaladas com npm em projetos separados.
+
 ## Quanto JavaScript o navegador baixa
 
-Tamanho com gzip, sem contar o código de cada site. Quanto menor a barra, melhor.
+JavaScript da página do artigo, com gzip. Quanto menor a barra, melhor.
 
 <ul class="bars">
-  <li style="--size: 0%">
-    <span class="bar-label">Jekyll, Hugo, Eleventy, Astro <small>por padrão</small></span>
+  <li style="--size: 0.5%">
+    <span class="bar-label">Eleventy 3.1 <small>script próprio de 3 linhas</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">0 kB</span>
+    <span class="bar-value">0,1 kB</span>
   </li>
-  <li style="--size: 37.2%">
-    <span class="bar-label">Svelte 5.63 <small>runtime, como usado aqui</small></span>
+  <li style="--size: 10.8%">
+    <span class="bar-label">Astro 7.5 <small>1 ilha Svelte 5.63</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">18,1 kB</span>
+    <span class="bar-value">15,0 kB</span>
   </li>
-  <li style="--size: 37.4%">
-    <span class="bar-label">htmx 2.0.11 <small>0 dependências</small></span>
+  <li style="--size: 24.1%">
+    <span class="bar-label">SvelteKit 3.6 <small>Svelte 5.63</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">18,2 kB</span>
+    <span class="bar-value">33,4 kB</span>
   </li>
-  <li style="--size: 39.2%">
-    <span class="bar-label">Alpine.js 3.17.6 <small>1 dependência</small></span>
+  <li class="is-current" style="--size: 34.2%">
+    <span class="bar-label">Este site <small>Astro + ilhas de tema e chat</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">19,1 kB</span>
+    <span class="bar-value">47,5 kB</span>
   </li>
-  <li class="is-current" style="--size: 91.4%">
-    <span class="bar-label">Este site <small>Astro + 4 ilhas Svelte</small></span>
+  <li style="--size: 49.8%">
+    <span class="bar-label">Nuxt 4.7 <small>Vue 3.5</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">44,5 kB</span>
-  </li>
-  <li style="--size: 93%">
-    <span class="bar-label">React + ReactDOM 18.3.1 <small>2 dependências</small></span>
-    <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">45,3 kB</span>
+    <span class="bar-value">69,1 kB</span>
   </li>
   <li style="--size: 100%">
-    <span class="bar-label">Vue 3.5.47 <small>5 dependências</small></span>
+    <span class="bar-label">Next.js 16.5 <small>React 19.3, App Router</small></span>
     <span class="bar" aria-hidden="true"></span>
-    <span class="bar-value">48,7 kB</span>
+    <span class="bar-value">138,7 kB</span>
   </li>
 </ul>
 
-<p class="note">htmx, Alpine.js, React e Vue: Bundlephobia (minificado + gzip), dezembro de 2026. Svelte e "este site": medidos no build de produção deste site.</p>
+<p class="note">Medido no Chrome headless, gzip nível 9, mesma página e mesmo componente em todos. Hugo e Jekyll não entraram na medição, mas geram o mesmo HTML com o mesmo script do Eleventy. "Este site" é a página deste artigo, não o site de teste.</p>
 
-O Astro começa em 0 kB, mas cada parte interativa soma: aqui, o chat ⚡ fica com 25,3 kB e o runtime do Svelte com 18,1 kB. A diferença para um app em React é *quando* isso chega. O chat carrega com `client:idle`, depois que a página já está na tela.
+O que os números mostram:
+
+- **O mesmo componente Svelte custa 15 kB no Astro e 33,4 kB no SvelteKit.** No Astro, só a ilha hidrata. No SvelteKit vêm junto o roteador e a hidratação da página inteira, inclusive dos seis parágrafos que nunca vão mudar.
+- **O Next.js manda 9 vezes o JavaScript do Astro**, mesmo exportado como estático: React, o roteador do App Router e o payload dos Server Components, que reenvia o conteúdo da página em formato próprio.
+- **Este site fica com 47,5 kB**, dos quais 25,7 kB são o chat ⚡ e 18,3 kB o runtime do Svelte. Mas o chat carrega com `client:idle`, depois que a página já está na tela. Num app em React, o framework inteiro vem antes de qualquer interação.
+
+## Como as ilhas funcionam
+
+No Astro, todo componente vira HTML no build, e o JavaScript só vai para o navegador quando eu peço, com uma diretiva `client:*`:
+
+```astro
+---
+import ThemeToggle from '../components/ThemeToggle.svelte';
+import ChatBot from '../components/ChatBot.svelte';
+import ProjectFilter from '../components/ProjectFilter.svelte';
+---
+<ThemeToggle client:load />      <!-- assim que a página carrega -->
+<ChatBot client:idle />          <!-- quando o navegador fica ocioso -->
+<ProjectFilter client:visible /> <!-- quando aparece na tela -->
+```
+
+Sem diretiva, o componente vira HTML e fica nisso: zero JavaScript. É o caso dos cards, do cabeçalho e de todo o texto dos artigos. E cada ilha pode usar um framework diferente: se um dia eu quiser um componente React aqui, ele convive com os de Svelte.
 
 ## Por que não os outros
 
-- **Jekyll, Hugo e Eleventy:** entregam HTML pronto e 0 kB de JavaScript, mas a interatividade fica de fora, em scripts soltos. O Eleventy foi o concorrente mais forte; só que eu teria de integrar o Svelte à mão.
-- **Next.js, Nuxt e SvelteKit:** são frameworks de aplicação. Mesmo exportados como estáticos, hidratam a página inteira, e os melhores recursos (otimização de imagem, middleware, revalidação) dependem de servidor.
-- **React, Vue ou Svelte puros (SPA):** o conteúdo só aparece depois do JavaScript. Para um site de texto, é a ferramenta errada.
+- **Jekyll, Hugo e Eleventy:** entregam HTML pronto e nenhum JavaScript, mas a interatividade fica de fora, em scripts soltos. O Eleventy foi o concorrente mais forte: é o mais leve em tudo, mas eu teria de integrar o Svelte à mão, com bundler e hidratação por minha conta.
+- **SvelteKit, Nuxt e Next.js:** são frameworks de aplicação. Exportados como estáticos, funcionam, mas hidratam a página inteira, e os melhores recursos (otimização de imagem, middleware, revalidação, rotas de API) dependem de servidor. No GitHub Pages, eu pagaria o custo sem usar o benefício.
 
 ## Onde o HTML pronto faz diferença
 
-O Google [executa JavaScript](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), então para ele a diferença é menor do que parece. Mas os robôs de IA, segundo um [estudo da Vercel](https://vercel.com/blog/the-rise-of-the-ai-crawler), não executam, e as prévias de link do WhatsApp e do LinkedIn também não. Com HTML pronto, cada artigo compartilhado mostra o próprio título e descrição.
+Todos os geradores da comparação entregam HTML completo. Isso importa porque nem todo mundo executa JavaScript. O Google [executa](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), então para ele a diferença é menor do que parece. Mas os robôs de IA, segundo um [estudo da Vercel](https://vercel.com/blog/the-rise-of-the-ai-crawler), não executam, e as prévias de link do WhatsApp e do LinkedIn também não. Com HTML pronto, cada artigo compartilhado mostra o próprio título e descrição.
 
 ## E para quem programa com IA?
 
-O Astro não é o campeão aqui: há mais arquivos em volta para a IA ler do que num blog só de HTML, e frameworks mudam a cada versão maior, o que faz a IA errar com código antigo. Em compensação, os artigos são Markdown puro, o formato mais barato para ela ler e escrever.
+O Astro não é o campeão aqui: há mais arquivos em volta para a IA ler do que num blog em Eleventy, e frameworks mudam a cada versão maior, o que faz a IA errar com código antigo. Montando este teste, o SvelteKit 3 recusou duas coisas que qualquer exemplo da internet ainda usa (o `svelte.config.js` e o alias `$lib`). Em compensação, os artigos são Markdown puro, o formato mais barato para a IA ler e escrever.
 
 ## O custo das dependências
 
-Os 16 pacotes do `package.json` viram **327 pacotes e 268 MB** instalados. Cada um é uma porta: em 2026, por exemplo, [pacotes do TanStack](https://github.com/advisories/GHSA-g7cv-rxg3-hmpx) foram publicados com código que roubava credenciais, e [React Server Components](https://github.com/advisories/GHSA-xqc2-xf4c-x3h3) e o [Next.js](https://github.com/advisories/GHSA-2464-fhr4-w9xw) tiveram falhas críticas de execução remota. As duas últimas só afetam quem roda servidor, e um site estático não tem. Mas o build continua sendo um alvo, então lockfile, poucas dependências e desconfiança de pacote novo continuam valendo.
+O JavaScript que o visitante baixa é só metade da conta. A outra metade é o que fica instalado na máquina de quem faz o build:
+
+<div class="table-wrap">
+
+| Gerador | Pacotes instalados | `node_modules` | Build (2 páginas) |
+| --- | --- | --- | --- |
+| Hugo | Nenhum, é um binário único | — | não medido |
+| Eleventy 3.1.8 | 128 | 21 MB | 0,9 s |
+| SvelteKit 3.6.0 | 47 | 51 MB | 2,3 s |
+| Astro 7.5.3 + Svelte | 206 | 173 MB | 2,3 s |
+| Nuxt 4.7.1 | 470 | 200 MB | 6,1 s |
+| Next.js 16.5.3 | 23 | 360 MB | 2,7 s |
+
+</div>
+
+<p class="note">npm install em projetos separados, sem nada além do necessário para o teste. Build com cache limpo, mediana de 3 execuções no Windows 11. Com duas páginas, o tempo mede quase só a inicialização de cada ferramenta.</p>
+
+A contagem de pacotes engana: o Next.js instala só 23, mas ocupa 360 MB, porque traz o compilador SWC (118 MB) e a biblioteca de imagens sharp. O Nuxt é o oposto, com 470 pacotes pequenos. Nesse quesito, o Astro não ganha: é o terceiro mais pesado.
+
+E cada pacote é uma porta. Em 2026, por exemplo, [pacotes do TanStack](https://github.com/advisories/GHSA-g7cv-rxg3-hmpx) foram publicados com código que roubava credenciais, e o [React Server Components](https://github.com/advisories/GHSA-xqc2-xf4c-x3h3) e o [Next.js](https://github.com/advisories/GHSA-2464-fhr4-w9xw) tiveram falhas críticas de execução remota. As duas últimas só afetam quem roda servidor, e um site estático não tem. Mas o build continua sendo um alvo, então lockfile, poucas dependências e desconfiança de pacote novo continuam valendo.
 
 ## Quando escolher cada um
 
-- **Jekyll, Hugo ou Eleventy:** sites de conteúdo sem nada interativo.
-- **Astro:** conteúdo com algumas partes interativas, que precisa de HTML pronto.
-- **Next.js, Nuxt ou SvelteKit:** quando o site é, na verdade, uma aplicação. É o que uso no trabalho.
+- **Hugo, Jekyll ou Eleventy:** sites de conteúdo sem nada interativo, ou com pouco o bastante para escrever à mão. É o menor custo em tudo.
+- **Astro:** conteúdo com algumas partes interativas, quando você quer componentes sem mandar o framework inteiro.
+- **SvelteKit, Nuxt ou Next.js:** quando o site é, na verdade, uma aplicação, com login, dados por usuário ou servidor. É o que uso no trabalho.
 
 Para um portfólio com blog em três idiomas, o Astro foi o melhor equilíbrio: cada página chega pronta, com só o JavaScript que eu pedi.
