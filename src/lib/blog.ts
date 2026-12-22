@@ -50,6 +50,7 @@ export const CATEGORY_LABELS = {
   analise: { 'pt-br': 'Análise', en: 'Analysis', es: 'Análisis' },
   ferramenta: { 'pt-br': 'Ferramenta', en: 'Tool', es: 'Herramienta' },
   opiniao: { 'pt-br': 'Opinião', en: 'Opinion', es: 'Opinión' },
+  politica: { 'pt-br': 'Política', en: 'Politics', es: 'Política' },
 } satisfies Record<string, Record<Locale, string>>;
 
 export function postCategory(post: CollectionEntry<'blog'>) {

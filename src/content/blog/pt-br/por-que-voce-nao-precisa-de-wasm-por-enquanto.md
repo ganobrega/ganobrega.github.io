@@ -39,6 +39,16 @@ Ninguém repete o mesmo tempo duas vezes. Mesmo assim, dá para ver: o Rust empa
 
 Em desenvolvimento, o Go parece o mais rápido de todos. Na prática, dentro do Worker, ele só dá mais voltas para chegar ao mesmo lugar.
 
+## O que querem esconder de você
+
+Quando alguém diz que uma linguagem é mais rápida que outra, pergunte **onde** ela foi testada. Quase sempre foi no computador de quem escreveu, em modo de desenvolvimento.
+
+Rodar em um ambiente local, ou em uma VPS, não garante um teste justo. Ali a linguagem tem a máquina só para ela, sem a plataforma, a rede e os limites que vai encontrar em produção.
+
+O meu teste também não escapa: rodou no meu computador. A diferença é que três dos quatro passaram pelo runtime da Cloudflare, e foi só aí que o Go mudou de lugar no gráfico.
+
+**Teste onde o código vai rodar.** O resto é propaganda.
+
 ## Por que não usar Rust ou Go como WASM?
 
 Porque o JavaScript já está em casa. Quando ele lê um JSON, quem trabalha é o código nativo do motor. O WASM chega de fora, passa por uma camada de JavaScript para falar com a plataforma e, no fim, disputa com algo que já era rápido.

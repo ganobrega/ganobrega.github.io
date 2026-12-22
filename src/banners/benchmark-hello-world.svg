@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+  <path d="M100 340H500M700 340H1100" fill="none" stroke="var(--color-base-content)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 338v-266a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v266z" fill="var(--color-primary)"/>
+  <path d="M260 338v-141a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v141z" fill="var(--color-base-content)"/>
+  <path d="M380 338v-130a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v130z" fill="var(--color-base-content)"/>
+  <path d="M740 338v-266a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v266z" fill="var(--color-primary)"/>
+  <path d="M860 338v-258a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v258z" fill="var(--color-base-content)"/>
+  <path d="M980 338v-252a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v252z" fill="var(--color-base-content)"/>
+  <path d="M560 200H640M618 176l24 24-24 24" fill="none" stroke="var(--color-primary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 60H500M700 60H1100" fill="none" stroke="var(--color-base-300)" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 16"/>
+</svg>
