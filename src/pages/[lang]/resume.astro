@@ -1,6 +1,6 @@
 ---
 import ResumeActions from '../../components/ResumeActions.svelte';
-import about from '../../data/about';
+import about, { monthYear } from '../../data/about';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { phone } from '../../lib/contact';
 import { locales, type Locale } from '../../lib/i18n';
@@ -15,8 +15,7 @@ const l = {
   es: { title: 'Currículum', highlights: 'Especialista en desarrollo Web y Mobile', experience: 'Experiencia profesional', education: 'Formación', certificates: 'Certificaciones', skills: 'Habilidades técnicas', languages: 'Idiomas', now: 'actual', stack: 'Stack', actions: { title: 'curriculum --export', subtitle: 'Versión A4 lista para imprimir o guardar en PDF.', copy: 'Copiar contenido', print: 'Imprimir / PDF', dim: 'Bajar brillo', undim: 'Brillo normal', copied: 'Contenido copiado al portapapeles.', failed: 'No se pudo copiar automáticamente. Inténtalo de nuevo.' } },
 }[locale];
 
-const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
-const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
+const fmt = (ym: string) => monthYear(ym, locale);
 const period = (start: string, end?: string) => `${fmt(start)} — ${end ? fmt(end) : l.now}`;
 
 const contact = [

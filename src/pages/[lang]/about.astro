@@ -1,5 +1,5 @@
 ---
-import about, { age, career, clients, skillYears } from '../../data/about';
+import about, { age, career, clients, monthYear, skillYears } from '../../data/about';
 import likes from '../../data/likes';
 import { cases } from '../../data/projects';
 import BusinessCard from '../../components/BusinessCard.astro';
@@ -9,8 +9,7 @@ import { phone } from '../../lib/contact';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = about[locale];
-const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
-const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
+const fmt = (ym: string) => monthYear(ym, locale);
 const labels = ({
   'pt-br': { goals: 'meus objetivos', now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
   en: { goals: 'my goals', now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
@@ -106,7 +105,7 @@ const shareLabel = { 'pt-br': 'Compartilhar', en: 'Share', es: 'Compartir' }[loc
             <li class="relative pb-12 pl-8 last:pb-0">
               <span class:list={['absolute top-2 -left-[7px] size-3.5 rounded-full border-2 border-base-content', job.end ? 'bg-base-100' : 'bg-primary']} aria-hidden="true"></span>
               <p class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{fmt(job.start)} — {job.end ? fmt(job.end) : <span class="text-primary">{labels.now}</span>} · {job.place}{job.onsite && <span class="badge badge-outline badge-sm ml-2 gap-1 align-middle font-mono tracking-[0.08em]"><span class="icon-[lucide--building-2] size-3.5" aria-hidden="true"></span>{labels.onsite}</span>}</p>
-              <h3 class="mt-2 text-2xl leading-tight font-bold tracking-tight"><a class="group/co inline-flex items-baseline gap-2 hover:text-primary" href={job.url} rel="noopener">{job.company}<span class="icon-[lucide--arrow-up-right] size-5 self-center text-base-content/35 transition group-hover/co:text-primary" aria-hidden="true"></span></a>{job.note && <span class="ml-2 align-middle font-mono text-xs font-normal tracking-normal text-base-content/50">({job.note})</span>}</h3>
+              <h3 class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl leading-tight font-bold tracking-tight"><a class="group/co inline-flex items-baseline gap-2 hover:text-primary" href={job.url} rel="noopener">{job.company}<span class="icon-[lucide--arrow-up-right] size-5 self-center text-base-content/35 transition group-hover/co:text-primary" aria-hidden="true"></span></a>{job.note && <span class="font-mono text-xs font-normal tracking-normal whitespace-nowrap text-base-content/50">({job.note})</span>}{job.badge && <span class="badge badge-soft badge-sm gap-1 font-mono font-normal tracking-normal"><span class="icon-[lucide--globe] size-3.5" aria-hidden="true"></span>{job.badge}</span>}</h3>
               <p class="mt-1 font-medium text-base-content/70">{job.role}</p>
               <p class="mt-3 text-base-content/75">{job.summary}</p>
               <ul class="mt-3 flex flex-wrap gap-1.5">{job.stack.map((s) => <li class="badge badge-outline font-mono transition hover:badge-primary badge-sm">{s}</li>)}</ul>
