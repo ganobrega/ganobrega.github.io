@@ -11,15 +11,15 @@ import { localeNames, localeShort, locales, localPath, type Locale, ui } from '.
 const copy = {
   'pt-br': {
     whatsapp: 'Conte o seu projeto e fale direto comigo', message: 'Olá, Gabriel! Vi a sua página e quero conversar sobre um projeto.', from: 'Vim por:',
-    portfolio: 'Ver o que já fiz', contact: 'Prefiro escrever por formulário', blog: 'Ler os artigos', profiles: 'Perfis',
+    portfolio: 'Ver o que já fiz', contact: 'Prefiro escrever por formulário', blog: 'Ler os artigos', profiles: 'Perfis', copy: 'Copiar link', copied: 'Link copiado',
   },
   en: {
     whatsapp: 'Tell me about your project and talk directly to me', message: 'Hi, Gabriel! I saw your page and want to talk about a project.', from: 'I came from:',
-    portfolio: 'See what I have built', contact: 'I would rather use a form', blog: 'Read the articles', profiles: 'Profiles',
+    portfolio: 'See what I have built', contact: 'I would rather use a form', blog: 'Read the articles', profiles: 'Profiles', copy: 'Copy link', copied: 'Link copied',
   },
   es: {
     whatsapp: 'Cuéntame tu proyecto y habla directo conmigo', message: '¡Hola, Gabriel! Vi tu página y quiero conversar sobre un proyecto.', from: 'Vengo de:',
-    portfolio: 'Ver lo que ya hice', contact: 'Prefiero escribir por formulario', blog: 'Leer los artículos', profiles: 'Perfiles',
+    portfolio: 'Ver lo que ya hice', contact: 'Prefiero escribir por formulario', blog: 'Leer los artículos', profiles: 'Perfiles', copy: 'Copiar enlace', copied: 'Enlace copiado',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -73,7 +73,12 @@ const profiles = [
             ))}
           </ul>
 
-          <ul class="mt-8 flex gap-2" aria-label={l.profiles}>
+          {/* Endereço limpo, sem a campanha de quem copia; quem recebe vê a página no próprio idioma. */}
+          <button type="button" class="group btn btn-outline mt-6" data-copy={new URL('/share/', Astro.site).href} data-label={l.copy} data-done={l.copied}>
+            <span class="icon-[lucide--link] size-4 group-data-copied:icon-[lucide--check]" aria-hidden="true"></span><span aria-live="polite">{l.copy}</span>
+          </button>
+
+          <ul class="mt-6 flex gap-2" aria-label={l.profiles}>
             {profiles.map((p) => <li><a class="btn btn-ghost btn-circle" href={p.href} rel="me noopener" aria-label={p.label} title={p.label}><span class:list={[p.icon, 'size-5']} aria-hidden="true"></span></a></li>)}
           </ul>
           <nav class="mt-4 flex gap-1 font-mono" aria-label={t.language}>
@@ -97,6 +102,25 @@ const profiles = [
     const url = new URL(a.href);
     url.searchParams.set('text', `${a.dataset.message}\n\n${a.dataset.from} ${origin}`);
     a.href = url.href;
+  });
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) => {
+    const text = button.querySelector('[aria-live]')!;
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const url = button.dataset.copy!;
+      try {
+        await navigator.clipboard.writeText(url);
+        button.dataset.copied = '';
+        text.textContent = button.dataset.done!;
+      } catch {
+        // Navegador sem permissão para copiar: mostra o endereço, para copiar à mão.
+        text.textContent = url;
+        getSelection()?.selectAllChildren(text);
+        return;
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { delete button.dataset.copied; text.textContent = button.dataset.label!; }, 2500);
+    });
   });
   document.querySelectorAll<HTMLElement>('[data-set-lang]').forEach((button) => button.addEventListener('click', () => {
     const to = button.dataset.setLang!;
