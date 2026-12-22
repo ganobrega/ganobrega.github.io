@@ -1,0 +1,114 @@
+---
+// /contents/: página de entrada do conteúdo (posts recentes, cases e Medium).
+// A lista completa fica em /posts/.
+import { getCollection } from 'astro:content';
+import { cases } from '../../../data/projects';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { postUrl, postsOrFallback, readingMinutes } from '../../../lib/blog';
+import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
+import { getMedium } from '../../../lib/stats';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+
+const locale = Astro.params.lang as Locale;
+const t = ui[locale];
+const { list, fallback } = postsOrFallback(await getCollection('blog'), locale);
+const recent = list.filter((p) => !p.data.case).slice(0, 5);
+const casePosts = list.filter((p) => p.data.case);
+const companies = cases[locale];
+const companyOf = (slug?: string) => companies.find((c) => c.slug === slug);
+const medium = await getMedium();
+const df = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+const l = ({
+  'pt-br': { title: 'Conteúdos', lead: 'O que aprendi construindo para a web: bastidores de projetos reais, decisões técnicas e as ferramentas que uso no dia a dia.', recent: 'posts recentes', all: 'Ver todos os posts', cases: 'cases', casesLead: 'Projetos contados por dentro, empresa por empresa.', companies: 'empresas', medium: 'no medium', rss: 'Assinar o RSS', case: 'Case' },
+  en: { title: 'Contents', lead: 'What I have learned building for the web: behind the scenes of real projects, technical decisions, and the tools I use every day.', recent: 'recent posts', all: 'View all posts', cases: 'case studies', casesLead: 'Projects told from the inside, company by company.', companies: 'companies', medium: 'on medium', rss: 'Subscribe via RSS', case: 'Case study' },
+  es: { title: 'Contenidos', lead: 'Lo que aprendí construyendo para la web: detrás de escena de proyectos reales, decisiones técnicas y las herramientas que uso en el día a día.', recent: 'posts recientes', all: 'Ver todos los posts', cases: 'casos', casesLead: 'Proyectos contados desde adentro, empresa por empresa.', companies: 'empresas', medium: 'en medium', rss: 'Suscribirse por RSS', case: 'Caso' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+---
+<BaseLayout title={l.title} description={l.lead}>
+  <section class="relative overflow-hidden border-b border-base-300">
+    <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="page-shell relative py-20 sm:py-24">
+      <p class="kicker mb-5"><span class="kicker-index">~/</span>contents</p>
+      <h1 class="text-6xl leading-[.9] font-extrabold tracking-[-0.06em] sm:text-8xl">{l.title}<span class="text-primary">.</span></h1>
+      <p class="mt-8 max-w-2xl text-xl leading-snug text-base-content/75 sm:text-2xl">{l.lead}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={localPath(locale, 'posts')}>{l.all} →</a>
+        <a class="btn btn-outline" href="/feed.xml"><span class="icon-[lucide--rss] size-4" aria-hidden="true"></span>{l.rss}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-shell space-y-20 py-20">
+    {recent.length > 0 && (
+      <section aria-labelledby="recent-heading">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="recent-heading" class="kicker text-sm"><span class="kicker-index">01</span> // {l.recent}</h2>
+            {fallback && <p class="mt-3 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}
+          </div>
+          <a class="link link-hover font-mono text-sm text-primary" href={localPath(locale, 'posts')}>{l.all} →</a>
+        </div>
+        <ol class="border-t border-base-content/80">
+          {recent.map((p, i) => (
+            <li class="border-b border-base-content/15">
+              <a class="group grid gap-2 py-7 md:grid-cols-[3rem_9rem_1fr] md:gap-6" href={postUrl(p)}>
+                <span class="font-mono text-sm text-primary">{String(i + 1).padStart(2, '0')}</span>
+                <time class="font-mono text-sm text-base-content/50" datetime={p.data.publishedAt.toISOString()}>{df.format(p.data.publishedAt)}</time>
+                <span>
+                  <span class="block text-2xl leading-tight font-bold tracking-tight group-hover:text-primary">{p.data.title}</span>
+                  <span class="mt-2 block text-base-content/70">{p.data.description}</span>
+                  <span class="mt-3 inline-flex items-center gap-1 font-mono text-xs text-base-content/50"><span class="icon-[lucide--clock] size-3.5" aria-hidden="true"></span>{readingMinutes(p.body)} {t.minute}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <section aria-labelledby="cases-heading">
+      <h2 id="cases-heading" class="kicker text-sm"><span class="kicker-index">02</span> // {l.cases}</h2>
+      <p class="mt-3 mb-8 text-base-content/65">{l.casesLead}</p>
+      {casePosts.length > 0 && (
+        <ul class="mb-10 grid gap-6 md:grid-cols-2">
+          {casePosts.map((p) => (
+            <li class="slab slab-hover group relative flex flex-col gap-3 p-6">
+              <p class="flex flex-wrap items-center gap-2">
+                <span class="badge badge-primary badge-sm font-mono uppercase">{l.case}</span>
+                {companyOf(p.data.case) && <span class="badge badge-outline badge-sm font-mono">{companyOf(p.data.case)!.client}</span>}
+              </p>
+              <h3 class="text-xl leading-tight font-bold"><a class="after:absolute after:inset-0 group-hover:text-primary" href={postUrl(p)}>{p.data.title}</a></h3>
+              <p class="text-base-content/70">{p.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.companies}</p>
+      <ul class="flex flex-wrap gap-2">
+        {companies.map((c) => (
+          <li><a class="btn btn-outline btn-sm font-mono font-normal" href={localPath(locale, `xp/${c.slug}`)}>{c.client} <span class="text-base-content/45">{c.period}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    {medium && (
+      <section aria-labelledby="medium-heading">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="medium-heading" class="kicker text-sm"><span class="kicker-index">03</span> // {l.medium}</h2>
+          <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://medium.com/@ganobrega" rel="me noopener"><span class="icon-[simple-icons--medium] size-4" aria-hidden="true"></span>medium.com/@ganobrega ↗</a>
+        </div>
+        <ul class="border-t border-base-content/80">
+          {medium.posts.map((p) => (
+            <li class="border-b border-base-content/15">
+              <a class="group grid gap-1 py-5 md:grid-cols-[12rem_1fr] md:gap-6" href={p.url} rel="noopener">
+                <span class="font-mono text-sm text-base-content/55">{df.format(new Date(`${p.date}T12:00:00Z`))}</span>
+                <span class="text-lg font-bold group-hover:text-primary">{p.title} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>

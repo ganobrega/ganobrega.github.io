@@ -1,0 +1,6 @@
+---
+// Endereço antigo: /blog/ virou /contents/.
+import { locales, localPath, type Locale } from '../../../lib/i18n';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+return Astro.redirect(localPath(Astro.params.lang as Locale, 'contents'), 301);
+---

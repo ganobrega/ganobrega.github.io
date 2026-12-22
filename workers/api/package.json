@@ -1,0 +1,26 @@
+{
+  "name": "@ganobrega/api",
+  "private": true,
+  "type": "module",
+  "description": "Worker da Cloudflare com a API do site (leituras dos artigos e o que vier depois).",
+  "scripts": {
+    "dev": "pnpm dlx wrangler dev",
+    "deploy": "pnpm dlx wrangler deploy",
+    "login": "pnpm dlx wrangler login",
+    "typecheck": "tsc",
+    "db:create": "pnpm dlx wrangler d1 create ganobrega-api",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "pnpm dlx wrangler d1 migrations apply ganobrega-api --remote",
+    "db:migrate:local": "pnpm dlx wrangler d1 migrations apply ganobrega-api --local"
+  },
+  "dependencies": {
+    "@ganobrega/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.27"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.0.0",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^6.0.3"
+  }
+}

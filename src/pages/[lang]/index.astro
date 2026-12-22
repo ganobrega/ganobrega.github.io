@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectFilter from '../../components/ProjectFilter.svelte';
+import SideProjectCard from '../../components/SideProjectCard.astro';
+import { companyProjects } from '../../data/company-projects';
+import projects from '../../data/projects';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { postUrl, postsOrFallback, postBadge, OUTDATED_LABEL } from '../../lib/blog';
+import { locales, localPath, type Locale, ui } from '../../lib/i18n';
+
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+const locale = Astro.params.lang as Locale;
+const t = ui[locale];
+const side = ({
+  'pt-br': { kicker: 'nobrega.tech', title: 'O que estou construindo', lead: 'Produtos da minha empresa, a Nobrega.Tech.', all: 'Ver no portfólio' },
+  en: { kicker: 'nobrega.tech', title: 'What I am building', lead: 'Products from my company, Nobrega.Tech.', all: 'See in the portfolio' },
+  es: { kicker: 'nobrega.tech', title: 'Lo que estoy construyendo', lead: 'Productos de mi empresa, Nobrega.Tech.', all: 'Ver en el portafolio' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+const { list, fallback } = postsOrFallback(await getCollection('blog'), locale);
+const posts = list.slice(0, 3);
+const format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTEX'];
+---
+<BaseLayout>
+  <section class="relative overflow-hidden border-b border-base-300">
+    <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="page-shell relative grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.2fr_.8fr]">
+      <div class="space-y-7">
+        <p class="kicker"><span class="kicker-index">●</span> {t.intro}</p>
+        <h1 class="text-7xl leading-[.85] font-extrabold tracking-[-0.06em] sm:text-8xl lg:text-[8.5rem]">Gabriel<br /><span class="marker">Nobrega</span><span class="text-primary">.</span></h1>
+        <p class="max-w-xl text-xl leading-snug text-base-content/75 sm:text-2xl">{t.lead}</p>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a class="btn btn-primary btn-lg" href={localPath(locale, 'portfolio')}>{t.seeWork} <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg font-mono text-base" href={localPath(locale, 'posts')}>/{t.writing.toLowerCase()}</a>
+        </div>
+      </div>
+
+      <figure class="slab w-full max-w-md justify-self-start overflow-hidden lg:justify-self-end" aria-label="whoami">
+        <div class="flex items-center gap-1.5 border-b border-base-content/80 bg-base-200 px-4 py-2.5" aria-hidden="true">
+          <span class="size-2.5 rounded-full bg-primary"></span>
+          <span class="size-2.5 rounded-full bg-accent"></span>
+          <span class="size-2.5 rounded-full bg-base-content/25"></span>
+          <span class="ml-2 font-mono text-xs text-base-content/50">~/ganobrega</span>
+        </div>
+        <dl class="space-y-3 p-5 font-mono text-sm leading-relaxed">
+          <div><dt class="text-base-content/50"><span class="text-primary">$</span> whoami</dt><dd class="font-semibold">{t.role}</dd></div>
+          <div><dt class="text-base-content/50"><span class="text-primary">$</span> {t.stack}</dt><dd class="flex flex-wrap gap-x-3 gap-y-1">{stack.map((item) => <span>{item}</span>)}</dd></div>
+          <div><dt class="text-base-content/50"><span class="text-primary">$</span> {t.topics}</dt><dd>{t.topicsValue}<span class="caret" aria-hidden="true">_</span></dd></div>
+        </dl>
+      </figure>
+    </div>
+  </section>
+
+  <section class="page-section page-shell" aria-labelledby="projects-heading">
+    <div class="mb-12 flex flex-wrap items-end justify-between gap-4">
+      <div><p class="kicker mb-4"><span class="kicker-index">01</span> // portfolio</p><h2 class="section-title" id="projects-heading">{t.featuredWork}</h2></div>
+      <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href={localPath(locale, 'portfolio')}>{t.seeAll} →</a>
+    </div>
+    <ProjectFilter detailsBase={localPath(locale, 'portfolio')} projects={projects[locale].filter((p) => p.featured).slice(0, 3)} filter={false} allLabel={t.filterAll} openLabel={t.openProject} emptyLabel={t.empty} productionLabel={t.production} experimentalLabel={t.experimental} newLabel={t.newBadge} />
+  </section>
+
+  <section class="page-section page-shell" aria-labelledby="side-heading">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+      <div><p class="kicker mb-4"><span class="kicker-index">02</span> // {side.kicker}</p><h2 class="section-title" id="side-heading">{side.title}</h2><p class="mt-3 text-base-content/65">{side.lead}</p></div>
+      <a class="link link-hover font-mono text-sm text-primary" href={`${localPath(locale, 'portfolio')}#side-heading`}>{side.all} →</a>
+    </div>
+    <ul class="grid gap-6 md:grid-cols-2">
+      {companyProjects.map((p) => <li class="flex"><SideProjectCard project={p} locale={locale} /></li>)}
+    </ul>
+  </section>
+
+  <section class="page-section border-y border-base-300 bg-base-200" aria-labelledby="posts-heading">
+    <div class="page-shell">
+      <div class="mb-12 flex flex-wrap items-end justify-between gap-4">
+        <div><p class="kicker mb-4"><span class="kicker-index">03</span> // {t.writing.toLowerCase()}</p><h2 class="section-title" id="posts-heading">{t.latest}</h2>{fallback && <p class="mt-4 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}</div>
+        <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href={localPath(locale, 'posts')}>{t.allPosts} →</a>
+      </div>
+      <ol class="border-t border-base-content/80">
+        {posts.map((post, index) => (
+          <li class="border-b border-base-content/15">
+            <a class="group grid items-baseline gap-2 py-7 md:grid-cols-[3rem_8rem_1fr_auto] md:gap-6" href={postUrl(post)}>
+              <span class="font-mono text-sm text-primary">{String(index + 1).padStart(2, '0')}</span>
+              <time class="font-mono text-sm text-base-content/50" datetime={post.data.publishedAt.toISOString()}>{format.format(post.data.publishedAt)}</time>
+              <span>
+                {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
+                <span class="block text-2xl leading-tight font-bold tracking-tight transition group-hover:text-primary">{post.data.title}</span>
+                <span class="mt-2 block text-base-content/65">{post.data.description}</span>
+              </span>
+              <span class="hidden font-mono text-xl text-base-content/30 transition group-hover:translate-x-1 group-hover:text-primary md:block" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

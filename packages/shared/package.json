@@ -1,0 +1,9 @@
+{
+  "name": "@ganobrega/shared",
+  "private": true,
+  "type": "module",
+  "description": "Código compartilhado entre o site e os workers.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

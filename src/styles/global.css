@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "@iconify/tailwind4";
+
+/* Papel: claro acinzentado, tinta escura e vermelhão de assinatura */
+@plugin "daisyui/theme" {
+  name: "papel";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(92% 0.005 85);
+  --color-base-200: oklch(89% 0.007 85);
+  --color-base-300: oklch(83% 0.009 85);
+  --color-base-content: oklch(21% 0.02 60);
+  --color-primary: oklch(60% 0.2 38);
+  --color-primary-content: oklch(98% 0.01 85);
+  --color-secondary: oklch(42% 0.09 250);
+  --color-secondary-content: oklch(97% 0.01 250);
+  --color-accent: oklch(86% 0.17 110);
+  --color-accent-content: oklch(22% 0.04 110);
+  --color-neutral: oklch(21% 0.02 60);
+  --color-neutral-content: oklch(96% 0.012 85);
+  --color-info: oklch(62% 0.13 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(62% 0.15 150);
+  --color-success-content: oklch(98% 0.01 150);
+  --color-warning: oklch(80% 0.16 80);
+  --color-warning-content: oklch(22% 0.04 80);
+  --color-error: oklch(58% 0.22 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 2rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Tinta: escuro, quase preto quente, vermelhão mais luminoso */
+@plugin "daisyui/theme" {
+  name: "tinta";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(17% 0.01 60);
+  --color-base-200: oklch(20.5% 0.012 60);
+  --color-base-300: oklch(29% 0.014 60);
+  --color-base-content: oklch(93% 0.012 85);
+  --color-primary: oklch(70% 0.19 40);
+  --color-primary-content: oklch(17% 0.02 40);
+  --color-secondary: oklch(74% 0.09 250);
+  --color-secondary-content: oklch(17% 0.02 250);
+  --color-accent: oklch(88% 0.18 110);
+  --color-accent-content: oklch(20% 0.04 110);
+  --color-neutral: oklch(93% 0.012 85);
+  --color-neutral-content: oklch(17% 0.01 60);
+  --color-info: oklch(72% 0.12 240);
+  --color-info-content: oklch(17% 0.02 240);
+  --color-success: oklch(72% 0.15 150);
+  --color-success-content: oklch(17% 0.02 150);
+  --color-warning: oklch(82% 0.15 80);
+  --color-warning-content: oklch(20% 0.04 80);
+  --color-error: oklch(68% 0.2 25);
+  --color-error-content: oklch(17% 0.02 25);
+  --radius-selector: 2rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-base-100 text-base-content font-sans antialiased;
+    font-optical-sizing: auto;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { @apply bg-primary text-primary-content; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-primary; }
+}
+
+@layer components {
+  .page-shell { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .page-section { @apply py-16 sm:py-24; }
+  .section-title { @apply text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-6xl; }
+
+  /* Rótulo mono no estilo comentário de código: "01 // projetos" */
+  .kicker { @apply font-mono text-xs font-medium uppercase tracking-[0.18em] text-base-content/60; }
+  .kicker-index { @apply text-primary; }
+
+  /* Fundo de grade pontilhada, usado no hero */
+  .dot-grid {
+    background-image: radial-gradient(color-mix(in oklch, var(--color-base-content) 16%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 35%, transparent 80%);
+  }
+
+  /* Variante com a vinheta mais aberta (topo dos anúncios do portfólio). */
+  .dot-grid-wide {
+    mask-image: radial-gradient(ellipse 120% 110% at 30% 35%, #000 50%, transparent 100%);
+  }
+
+  /* Sublinhado marca-texto */
+  .marker {
+    background: linear-gradient(transparent 62%, color-mix(in oklch, var(--color-accent) 85%, transparent) 62%, color-mix(in oklch, var(--color-accent) 85%, transparent) 92%, transparent 92%);
+    @apply px-1 -mx-1;
+  }
+  [data-theme="tinta"] .marker { background: none; @apply text-accent; }
+
+  /* Cursor piscante do logo */
+  .caret { @apply inline-block w-[0.55em] text-primary; animation: blink 1.1s steps(1) infinite; }
+
+  /* Cartão com sombra deslocada sólida */
+  .slab {
+    @apply rounded-box border border-base-content/80 bg-base-100 transition duration-200;
+    box-shadow: 5px 5px 0 0 var(--color-base-content);
+  }
+  .slab-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 0 var(--color-primary);
+    @apply border-primary;
+  }
+
+  .article-prose { @apply text-lg leading-8; }
+  .article-prose h2 { @apply mt-14 mb-4 text-3xl font-extrabold tracking-tight; }
+  .article-prose h2::before { content: "## "; @apply font-mono text-primary/70 text-2xl; }
+  .article-prose h3 { @apply mt-10 mb-3 text-2xl font-bold; }
+  .article-prose p { @apply my-5 text-base-content/80; }
+  .article-prose a { @apply link decoration-primary decoration-2 underline-offset-4 hover:text-primary; }
+  .article-prose strong { @apply font-bold text-base-content; }
+  .article-prose ul { @apply my-5 list-none space-y-2 pl-0; }
+  .article-prose ul li { @apply relative pl-7 text-base-content/80; }
+  .article-prose ul li::before { content: "→"; @apply absolute left-0 font-mono text-primary; }
+  .article-prose ol { @apply my-5 list-decimal space-y-2 pl-6 marker:font-mono marker:text-primary; }
+  .article-prose blockquote { @apply my-8 rounded-box border-l-4 border-primary bg-base-200 px-6 py-4 text-base; }
+  .article-prose blockquote p { @apply my-0; }
+  .article-prose :not(pre) > code { @apply rounded-md bg-base-300/70 px-1.5 py-0.5 font-mono text-[0.85em] text-base-content; }
+  .article-prose pre { @apply my-8 overflow-x-auto rounded-box border border-base-300 p-5 font-mono text-sm leading-6; }
+  .article-prose img { @apply my-10 h-auto max-w-full rounded-box border border-base-300; }
+  .article-prose p:has(> img:only-child) { @apply flex justify-center; }
+  .article-prose hr { @apply my-12 border-base-300; }
+  .article-prose .table-wrap { @apply my-8 overflow-x-auto rounded-box border border-base-content/20; }
+  .article-prose table { @apply w-full border-collapse text-left text-[0.8rem] leading-5; }
+  .article-prose th { @apply border-b border-base-content/40 bg-base-200 px-3 py-2.5 align-bottom font-mono text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-base-content/70; }
+  .article-prose td { @apply border-b border-base-content/10 px-3 py-2.5 align-top text-base-content/80; }
+  .article-prose tr:last-child td { @apply border-b-0; }
+  .article-prose td:first-child { @apply min-w-[7rem] font-bold text-base-content; }
+  /* Gráfico de barras: <ul class="bars"><li style="--size: 40%"> rótulo, barra, valor */
+  .article-prose ul.bars { @apply my-8 space-y-3; }
+  .article-prose ul.bars li { @apply grid items-center gap-x-4 gap-y-1 pl-0 text-sm sm:grid-cols-[14rem_1fr_4.5rem]; }
+  .article-prose ul.bars li::before { content: none; }
+  .article-prose .bar-label { @apply leading-tight text-base-content; }
+  .article-prose .bar-label small { @apply block font-mono text-xs text-base-content/50; }
+  .article-prose .bar { @apply relative h-3 overflow-hidden rounded-full bg-base-300; }
+  .article-prose .bar::after { content: ""; width: max(var(--size), 2px); @apply absolute inset-y-0 left-0 rounded-full bg-base-content/45; }
+  .article-prose .bar-value { @apply font-mono text-xs text-base-content/70 sm:text-right; }
+  .article-prose ul.bars li.is-current .bar-label { @apply font-bold text-primary; }
+  .article-prose ul.bars li.is-current .bar::after { @apply bg-primary; }
+  .article-prose .note { @apply text-sm leading-6 text-base-content/60; }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Impressão: folha A4 limpa, sem o "chrome" do site */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  body > header, body > footer, body > nav, body > a[href="#content"] { display: none !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .resume-sheet a { text-decoration: none; }
+}
+
+/* Collapses da página Sobre: título clicável no estilo terminal */
+@layer components {
+  .about-collapse > .collapse-title { cursor: pointer; transition: color .2s; }
+  .about-collapse > .collapse-title:hover .kicker { @apply text-primary; }
+  .about-collapse > .collapse-title::after { @apply text-primary; }
+  .about-collapse[open] > .collapse-content { padding-bottom: 2.5rem; }
+}
+
+/* Popover do chat ⚡: abre abaixo do cabeçalho, alinhado à direita */
+.chat-popover {
+  position: fixed;
+  inset: 4.5rem max(1rem, calc((100vw - 72rem) / 2 + 2rem)) auto auto;
+  margin: 0;
+  width: min(25rem, calc(100vw - 1rem));
+  height: min(34rem, calc(100dvh - 6rem));
+  max-height: min(34rem, calc(100dvh - 6rem));
+  color: var(--color-base-content);
+}
+.chat-popover:popover-open { display: block; }
+.chat-popover::backdrop { background: transparent; }
+@media (max-width: 640px) {
+  .chat-popover { inset: 4.25rem 0.5rem auto 0.5rem; width: auto; }
+}
+@media print { .chat-popover { display: none !important; } }

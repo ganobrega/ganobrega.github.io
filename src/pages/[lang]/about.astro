@@ -1,0 +1,195 @@
+---
+import about, { clients } from '../../data/about';
+import { cases } from '../../data/projects';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { phone } from '../../lib/contact';
+import { locales, localPath, type Locale, ui } from '../../lib/i18n';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = about[locale];
+const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
+const fmt = (ym: string) => month.format(new Date(`${ym}-15T12:00:00`)).replace('.', '');
+const labels = ({
+  'pt-br': { now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', linkedin: 'Ver perfil no LinkedIn', resume: 'Currículo para impressão' },
+  en: { now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', linkedin: 'View LinkedIn profile', resume: 'Printable resume' },
+  es: { now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', linkedin: 'Ver perfil en LinkedIn', resume: 'Currículum para imprimir' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+// Anos de mercado: do primeiro emprego (o mais antigo em jobs) até a data do build.
+const firstStart = me.jobs.map((j) => j.start).sort()[0];
+const [fy, fm] = firstStart.split('-').map(Number);
+const now = new Date();
+const yearsInMarket = Math.floor((now.getFullYear() * 12 + now.getMonth() + 1 - (fy * 12 + fm)) / 12);
+const xp = ({
+  'pt-br': { unit: yearsInMarket === 1 ? 'ano de mercado' : 'anos de mercado', since: `desde ${fy}, em ${me.jobs.length} empresas`, clients: 'clientes e marcas', clientsSub: 'de varejo, beleza, saúde, mídia e educação' },
+  en: { unit: yearsInMarket === 1 ? 'year in the industry' : 'years in the industry', since: `since ${fy}, across ${me.jobs.length} companies`, clients: 'clients and brands', clientsSub: 'in retail, beauty, health, media, and education' },
+  es: { unit: yearsInMarket === 1 ? 'año de experiencia' : 'años de experiencia', since: `desde ${fy}, en ${me.jobs.length} empresas`, clients: 'clientes y marcas', clientsSub: 'de retail, belleza, salud, medios y educación' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+const caseFor = (company: string) => cases[locale].find((c) => c.company === company);
+const links = [
+  { label: t.talkWhatsapp, href: phone.whatsapp, icon: 'icon-[simple-icons--whatsapp]', primary: true, external: true },
+  { label: labels.linkedin, href: 'https://www.linkedin.com/in/gabriel-nobrega/', icon: 'icon-[simple-icons--linkedin]', external: true },
+  { label: 'GitHub', href: 'https://github.com/ganobrega', icon: 'icon-[simple-icons--github]', external: true },
+  { label: 'Medium', href: 'https://medium.com/@ganobrega', icon: 'icon-[simple-icons--medium]', external: true },
+  { label: 'X (@ganobr)', href: 'https://x.com/ganobr', icon: 'icon-[simple-icons--x]', external: true },
+  { label: labels.resume, href: localPath(locale, 'resume'), icon: 'icon-[lucide--file-text]', external: false },
+];
+---
+<BaseLayout title={t.aboutTitle} description={me.bio[0]}>
+  <section class="page-section page-shell grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+    <div class="space-y-6 lg:self-start lg:[@media(min-height:62rem)]:sticky lg:[@media(min-height:62rem)]:top-24">
+      <figure class="relative size-40 sm:size-48">
+        <span class="absolute inset-0 translate-x-2 translate-y-2 rounded-full bg-primary" aria-hidden="true"></span>
+        <img class="relative size-full rounded-full border-2 border-base-content object-cover" src="/images/gabriel.jpg" alt={{ 'pt-br': 'Foto de Gabriel Nobrega', en: 'Photo of Gabriel Nobrega', es: 'Foto de Gabriel Nobrega' }[locale]} width="640" height="640" loading="eager" decoding="async" />
+      </figure>
+      <p class="kicker"><span class="kicker-index">$</span> whoami</p>
+      <h1 class="section-title">{t.aboutTitle}</h1>
+      <dl class="slab space-y-3 p-5 font-mono text-sm">
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> name</dt><dd class="font-semibold">Gabriel Nobrega de Azevedo</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> role</dt><dd class="font-semibold">{me.headline}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> location</dt><dd class="flex items-center gap-1.5"><span class="icon-[circle-flags--br] size-4 shrink-0" aria-hidden="true"></span>{me.location}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span></span>{me.relocation}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> company</dt><dd><a class="link link-hover hover:text-primary" href="https://nobrega.tech" rel="noopener">nobrega.tech ↗</a></dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> focus</dt><dd>e-commerce · web · mobile</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> contact</dt><dd><a class="hover:text-primary" href={`tel:${phone.e164}`}>{phone.display}</a><span class="caret" aria-hidden="true">_</span></dd></div>
+      </dl>
+      <ul class="grid w-full max-w-sm gap-3.5 pt-2" aria-label="Links">
+        {links.map((link) => (
+          <li>
+            <a
+              class:list={[
+                'btn btn-lg btn-block group relative rounded-full border-2 px-14 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-0 active:shadow-none',
+                link.primary ? 'btn-primary hover:shadow-[5px_5px_0_0_var(--color-base-content)]' : 'btn-outline hover:shadow-[5px_5px_0_0_var(--color-primary)]',
+              ]}
+              href={link.href}
+              rel={link.external ? 'me noopener' : undefined}
+            >
+              <span class:list={['absolute left-2 grid size-10 place-items-center rounded-full', link.primary ? 'bg-primary-content/15' : 'bg-base-200']} aria-hidden="true"><span class:list={[link.icon, 'size-5']}></span></span>
+              {link.label}
+              <span class="icon-[lucide--arrow-up-right] absolute right-5 size-4 opacity-40 transition group-hover:opacity-100" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="space-y-14">
+      <div class="space-y-5 text-xl leading-relaxed text-base-content/80">{me.bio.map((p) => <p>{p}</p>)}</div>
+
+      <dl class="mb-10 grid gap-4 sm:grid-cols-2">
+        <div class="slab flex items-baseline gap-4 p-6">
+          <dd class="text-6xl leading-none font-extrabold tracking-[-0.05em] text-primary">{yearsInMarket}</dd>
+          <dt><span class="block text-xl font-bold">{xp.unit}</span><span class="font-mono text-sm text-base-content/60">{xp.since}</span></dt>
+        </div>
+        <div class="slab flex items-baseline gap-4 p-6" title={clients.map((c) => c.name).join(', ')}>
+          <dd class="text-6xl leading-none font-extrabold tracking-[-0.05em] text-primary">{clients.length}</dd>
+          <dt><span class="block text-xl font-bold">{xp.clients}</span><span class="font-mono text-sm text-base-content/60">{xp.clientsSub}</span></dt>
+        </div>
+      </dl>
+
+      <div class="border-t border-base-content/80">
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="exp-heading" class="kicker text-sm"><span class="kicker-index">01</span> // {labels.experience}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.jobs.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ol class="relative border-l border-base-content/80">
+          {me.jobs.map((job) => (
+            <li class="relative pb-12 pl-8 last:pb-0">
+              <span class:list={['absolute top-2 -left-[7px] size-3.5 rounded-full border-2 border-base-content', job.end ? 'bg-base-100' : 'bg-primary']} aria-hidden="true"></span>
+              <p class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{fmt(job.start)} — {job.end ? fmt(job.end) : <span class="text-primary">{labels.now}</span>} · {job.place}{job.onsite && <span class="badge badge-outline badge-sm ml-2 gap-1 align-middle font-mono tracking-[0.08em]"><span class="icon-[lucide--building-2] size-3.5" aria-hidden="true"></span>{labels.onsite}</span>}</p>
+              <h3 class="mt-2 text-2xl leading-tight font-bold tracking-tight"><a class="group/co inline-flex items-baseline gap-2 hover:text-primary" href={job.url} rel="noopener">{job.company}<span class="icon-[lucide--arrow-up-right] size-5 self-center text-base-content/35 transition group-hover/co:text-primary" aria-hidden="true"></span></a>{job.note && <span class="ml-2 align-middle font-mono text-xs font-normal tracking-normal text-base-content/50">({job.note})</span>}</h3>
+              <p class="mt-1 font-medium text-base-content/70">{job.role}</p>
+              <p class="mt-3 text-base-content/75">{job.summary}</p>
+              <ul class="mt-3 flex flex-wrap gap-1.5">{job.stack.map((s) => <li class="badge badge-outline font-mono transition hover:badge-primary badge-sm">{s}</li>)}</ul>
+              {caseFor(job.company) && <a class="link link-hover mt-3 inline-flex items-center gap-1 font-mono text-sm text-primary" href={localPath(locale, `xp/${caseFor(job.company)!.slug}`)}>{labels.viewCase} →</a>}
+            </li>
+          ))}
+        </ol>
+        </div>
+      </details>
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="edu-heading" class="kicker text-sm"><span class="kicker-index">02</span> // {labels.education}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.education.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ul class="border-t border-base-content/80">
+          {me.education.map((e) => (
+            <li class="grid gap-1 border-b border-base-content/15 py-5 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <span class="font-mono text-sm text-base-content/55">{e.period}</span>
+              <span><span class="block text-lg font-bold">{e.course}</span><span class="text-base-content/65">{e.institution}</span></span>
+            </li>
+          ))}
+        </ul>
+        </div>
+      </details>
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="certs-heading" class="kicker text-sm"><span class="kicker-index">03</span> // {labels.certificates}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.certificates.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ul class="border-t border-base-content/80">
+          {me.certificates.map((c) => (
+            <li class="grid items-start gap-1 border-b border-base-content/15 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <span class="font-mono text-sm leading-6 text-base-content/55">{c.year}</span>
+              <span class="flex items-start gap-2 leading-6 font-semibold"><span class="icon-[lucide--badge-check] mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true"></span><span>{c.name}</span></span>
+            </li>
+          ))}
+        </ul>
+        </div>
+      </details>
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="skills-heading" class="kicker text-sm"><span class="kicker-index">04</span> // {labels.skills}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.skills.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ul class="flex flex-wrap gap-2">
+          {me.skills.map((s) => <li class="badge badge-outline font-mono transition hover:badge-primary badge-md">{s}</li>)}
+        </ul>
+        </div>
+      </details>
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="languages-heading" class="kicker text-sm"><span class="kicker-index">05</span> // {labels.languages}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.languages.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ul class="flex flex-wrap gap-3">
+          {me.languages.map((lang) => (
+            <li class="badge badge-outline font-mono transition hover:badge-primary badge-lg gap-2 ps-1.5">
+              <span class:list={[lang.icon, 'size-5']} aria-hidden="true"></span>
+              {lang.name}
+              {lang.level && <span class="text-xs opacity-60">{lang.level}</span>}
+            </li>
+          ))}
+        </ul>
+        </div>
+      </details>
+
+      <details class="collapse collapse-plus about-collapse rounded-none border-b border-base-content/20" open>
+        <summary class="collapse-title flex items-center gap-3 px-0 py-6 pe-12">
+          <h2 id="countries-heading" class="kicker text-sm"><span class="kicker-index">06</span> // {labels.countries}</h2>
+          <span class="font-mono text-xs text-base-content/40">({me.countries.length})</span>
+        </summary>
+        <div class="collapse-content px-0">
+        <ul class="flex flex-wrap gap-3">
+          {me.countries.map((c) => (
+            <li class="badge badge-outline font-mono transition hover:badge-primary badge-lg gap-2 ps-1.5">
+              <span class:list={[c.icon, 'size-5']} aria-hidden="true"></span>
+              {c.name}
+            </li>
+          ))}
+        </ul>
+        </div>
+      </details>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

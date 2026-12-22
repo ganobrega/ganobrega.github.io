@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+
+# Rascunhos locais (posts e cases ainda não revisados). Não vão para o repositório público.
+drafts/
+
+# Wrangler (workers/)
+.wrangler/
+.dev.vars

@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { postUrl, postsOrFallback, postBadge, OUTDATED_LABEL } from '../../../lib/blog';
+import { locales, type Locale, ui } from '../../../lib/i18n';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+const locale = Astro.params.lang as Locale; const t = ui[locale];
+const { list: posts, fallback } = postsOrFallback(await getCollection('blog'), locale);
+const format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' });
+---
+<BaseLayout title={t.writing}>
+  <section class="page-section page-shell">
+    <div class="mb-14"><p class="kicker mb-4"><span class="kicker-index">{String(posts.length).padStart(2, '0')}</span> // {t.writing.toLowerCase()}</p><h1 class="section-title">{t.latest}</h1>{fallback && <p class="mt-4 font-mono text-sm text-base-content/60"><span class="text-primary">*</span> {t.portugueseOnly}</p>}</div>
+    <ol class="border-t border-base-content/80">
+      {posts.map((post) => (
+        <li class="border-b border-base-content/15">
+          <article class="group relative grid gap-3 py-9 md:grid-cols-[9rem_1fr_auto] md:gap-8">
+            <time class="font-mono text-sm text-base-content/50" datetime={post.data.publishedAt.toISOString()}>{format.format(post.data.publishedAt)}</time>
+            <div>
+              {postBadge(post, locale) && <span class:list={["badge badge-sm mb-2 font-mono uppercase", postBadge(post, locale)!.isCase ? "badge-primary" : "badge-outline"]}>{postBadge(post, locale)!.label}</span>}{post.data.outdated && <span class="badge badge-warning badge-outline badge-sm mb-2 ms-1.5 font-mono uppercase">{OUTDATED_LABEL[locale]}</span>}
+              <h2 class="text-3xl leading-tight font-bold tracking-tight transition group-hover:text-primary"><a class="after:absolute after:inset-0" href={postUrl(post)}>{post.data.title}</a></h2>
+              <p class="mt-3 max-w-2xl text-base-content/70">{post.data.description}</p>
+              <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-base-content/55">{post.data.tags.map((tag) => <li>#{tag.toLowerCase().replace(/\s+/g, '-')}</li>)}</ul>
+            </div>
+            <span class="hidden font-mono text-2xl text-base-content/30 transition group-hover:translate-x-1 group-hover:text-primary md:block" aria-hidden="true">→</span>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>

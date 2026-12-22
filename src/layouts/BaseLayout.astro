@@ -1,0 +1,153 @@
+---
+import { Font } from 'astro:assets';
+import ChatBot from '../components/ChatBot.svelte';
+import ThemeToggle from '../components/ThemeToggle.svelte';
+import { buildKnowledge } from '../lib/chat/knowledge';
+import { chatLabels } from '../lib/chat/labels';
+import { phone } from '../lib/contact';
+import { localeFromUrl, localeNames, localeShort, locales, localPath, swapLocale, ui, type Locale } from '../lib/i18n';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; alternates?: Partial<Record<Locale, string>>; noindex?: boolean }
+const locale = localeFromUrl(Astro.url);
+const t = ui[locale];
+const { title = 'Gabriel Nobrega', description = t.lead, alternates = {}, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const hrefFor = (to: Locale) => alternates[to] ?? swapLocale(Astro.url.pathname, to);
+const knowledge = buildKnowledge(locale);
+const chatT = chatLabels[locale];
+const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const links = [
+  { href: localPath(locale, 'portfolio'), label: t.work.toLowerCase() },
+  { href: localPath(locale, 'contents'), label: t.contents.toLowerCase(), also: [localPath(locale, 'posts')] },
+  { href: localPath(locale, 'about'), label: t.about.toLowerCase() },
+  { href: localPath(locale, 'stats'), label: 'stats' },
+];
+const isActive = (link: { href: string; also?: string[] }) => [link.href, ...(link.also ?? [])].some((href) => current.startsWith(href));
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Gabriel Nobrega de Azevedo',
+  alternateName: 'Gabriel Nobrega',
+  url: new URL('/', Astro.site).href,
+  image: new URL('/images/gabriel.jpg', Astro.site).href,
+  jobTitle: 'Senior Full Stack Developer',
+  address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
+  worksFor: { '@type': 'Organization', url: 'https://nobrega.tech' },
+  sameAs: ['https://github.com/ganobrega', 'https://www.linkedin.com/in/gabriel-nobrega/', 'https://medium.com/@ganobrega', 'https://x.com/ganobr'],
+};
+const groupTitles = ({
+  'pt-br': { profiles: 'perfis', company: 'empresa', site: 'site', resume: 'currículo' },
+  en: { profiles: 'profiles', company: 'company', site: 'site', resume: 'resume' },
+  es: { profiles: 'perfiles', company: 'empresa', site: 'sitio', resume: 'currículum' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+type FooterLink = { href: string; label: string; icon: string; rel?: string };
+const footerGroups: { title: string; links: FooterLink[] }[] = [
+  { title: groupTitles.profiles, links: [
+    { href: phone.whatsapp, label: 'whatsapp', icon: 'icon-[simple-icons--whatsapp]', rel: 'me noopener' },
+    { href: 'https://github.com/ganobrega', label: 'github', icon: 'icon-[simple-icons--github]', rel: 'me noopener' },
+    { href: 'https://www.linkedin.com/in/gabriel-nobrega/', label: 'linkedin', icon: 'icon-[simple-icons--linkedin]', rel: 'me noopener' },
+    { href: 'https://medium.com/@ganobrega', label: 'medium', icon: 'icon-[simple-icons--medium]', rel: 'me noopener' },
+    { href: 'https://x.com/ganobr', label: 'x', icon: 'icon-[simple-icons--x]', rel: 'me noopener' },
+  ] },
+  { title: groupTitles.company, links: [
+    { href: 'https://nobrega.tech', label: 'nobrega.tech', icon: 'icon-[lucide--briefcase-business]', rel: 'noopener' },
+  ] },
+  { title: groupTitles.site, links: [
+    { href: localPath(locale, 'resume'), label: groupTitles.resume, icon: 'icon-[lucide--file-text]' },
+    { href: localPath(locale, 'stats'), label: 'stats', icon: 'icon-[lucide--chart-no-axes-column]' },
+    { href: '/feed.xml', label: 'rss', icon: 'icon-[lucide--rss]' },
+  ] },
+];
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <Font cssVariable="--font-bricolage" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-jetbrains" preload={[{ subset: 'latin' }]} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="Gabriel Nobrega · Artigos" href={new URL('/feed.xml', Astro.site)} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={l === locale ? canonical : new URL(hrefFor(l), Astro.site)} />)}
+    <title>{title === 'Gabriel Nobrega' ? title : `${title} · Gabriel Nobrega`}</title>
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="btn btn-primary fixed -top-20 left-4 z-50 focus:top-4" href="#content">{t.skip}</a>
+    <header class="sticky top-0 z-40 border-b border-base-300 bg-base-100/85 backdrop-blur">
+      <div class="navbar page-shell min-h-16">
+        <div class="navbar-start">
+          <a class="font-mono text-[15px] font-semibold tracking-tight" href={localPath(locale)} aria-label="Gabriel Nobrega — home"><span class="text-base-content/45">~/</span>ganobrega<span class="caret" aria-hidden="true">_</span></a>
+        </div>
+        <nav class="navbar-center hidden gap-1 font-mono text-sm sm:flex" aria-label="Main navigation">
+          {links.map((link) => <a class:list={['btn btn-ghost btn-sm font-mono font-normal', isActive(link) && 'btn-active text-primary']} href={link.href} aria-current={isActive(link) ? 'page' : undefined}><span class="text-base-content/35">/</span>{link.label}</a>)}
+        </nav>
+        <div class="navbar-end gap-1">
+          <button class="btn btn-ghost btn-sm btn-circle text-primary" type="button" popovertarget="chat-popover" aria-label={chatT.open} title={chatT.open}>
+            <span class="icon-[lucide--zap] size-[1.1rem]" aria-hidden="true"></span>
+          </button>
+          <nav class="join" aria-label={t.language}>
+            {locales.map((l) => l === locale
+              ? <span class="btn btn-ghost btn-xs join-item btn-active font-mono text-primary" aria-current="true" title={localeNames[l]}>{localeShort[l]}</span>
+              : <a class="btn btn-ghost btn-xs join-item font-mono font-normal text-base-content/60" href={hrefFor(l)} hreflang={l} lang={l} title={localeNames[l]}>{localeShort[l]}</a>)}
+          </nav>
+          <ThemeToggle client:load label={t.theme} />
+          <div class="dropdown dropdown-end sm:hidden">
+            <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square" aria-label={t.menu} title={t.menu}>
+              <span class="icon-[lucide--menu] size-5" aria-hidden="true"></span>
+            </div>
+            <ul tabindex="-1" class="menu dropdown-content z-50 mt-3 w-56 rounded-box border border-base-content/20 bg-base-100 p-2 font-mono shadow-lg">
+              {links.map((link) => (
+                <li><a class:list={[isActive(link) && 'menu-active']} href={link.href} aria-current={isActive(link) ? 'page' : undefined}><span class="text-base-content/35">/</span>{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div id="chat-popover" popover class="chat-popover slab overflow-hidden p-0" aria-label={chatT.title}>
+      <ChatBot client:idle knowledge={knowledge} locale={locale} labels={chatT} />
+    </div>
+    <main id="content"><slot /></main>
+    <footer class="mt-24 border-t border-base-300">
+      <div class="page-shell grid gap-12 py-14 lg:grid-cols-[1.2fr_1fr]">
+        <div class="space-y-4">
+          <p class="text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">{t.footerCta}</p>
+          <p class="text-base-content/60">{t.footerLead}</p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a class="btn btn-primary" href={phone.whatsapp} rel="noopener"><span class="icon-[simple-icons--whatsapp] size-4" aria-hidden="true"></span>{t.talkWhatsapp}</a>
+            <a class="btn btn-ghost btn-sm font-mono font-normal text-base-content/70" href={`tel:${phone.e164}`}><span class="icon-[lucide--phone] size-4" aria-hidden="true"></span>{phone.display}</a>
+          </div>
+        </div>
+        <nav class="grid grid-cols-2 gap-8 font-mono text-sm sm:grid-cols-3" aria-label="Links">
+          {footerGroups.map((group) => (
+            <div>
+              <p class="mb-3 text-xs uppercase tracking-[0.14em] text-base-content/45">{group.title}</p>
+              <ul class="flex flex-col gap-2.5">
+                {group.links.map((link) => (
+                  <li><a class="group inline-flex items-center gap-2 hover:text-primary" href={link.href} rel={link.rel}><span class:list={[link.icon, 'size-4 text-base-content/50 group-hover:text-primary']} aria-hidden="true"></span>{link.label}{link.rel && <span class="text-base-content/30 group-hover:text-primary" aria-hidden="true">↗</span>}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div class="page-shell flex flex-wrap justify-between gap-2 border-t border-base-300 py-6 font-mono text-xs text-base-content/50">
+        <p>© {new Date().getFullYear()} Gabriel Nobrega</p>
+        <p>{t.footer}</p>
+      </div>
+      <p class="page-shell -mt-3 pb-6 font-mono text-[0.7rem] leading-relaxed text-base-content/40">{t.legal}</p>
+    </footer>
+  </body>
+</html>

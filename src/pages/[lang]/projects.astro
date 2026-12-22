@@ -1,0 +1,6 @@
+---
+import { locales, localPath, type Locale } from '../../lib/i18n';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+// Rota antiga: redireciona para o portfólio.
+return Astro.redirect(localPath(Astro.params.lang as Locale, 'portfolio'), 301);
+---

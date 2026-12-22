@@ -1,0 +1,38 @@
+---
+// Card de anúncio de um produto da Nobrega.Tech (portfólio e home).
+import type { CompanyProject } from '../data/company-projects';
+import { phone } from '../lib/contact';
+import type { Locale } from '../lib/i18n';
+interface Props { project: CompanyProject; locale: Locale }
+const { project, locale } = Astro.props;
+const href = project.url ?? `${phone.whatsapp}?text=${encodeURIComponent(project.ad.whatsappText?.[locale] ?? '')}`;
+---
+<article class="slab group relative flex w-full flex-col overflow-hidden">
+  <div class="relative border-b-2 border-base-content px-7 pt-7 pb-6">
+    <div class="dot-grid dot-grid-wide pointer-events-none absolute inset-0 bg-primary/10" aria-hidden="true"></div>
+    <div class="relative">
+      <p class="flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.14em] text-base-content/60">
+        <span>{project.tagline[locale]}</span>
+        <span class="badge badge-primary badge-sm font-mono">{project.ad.badge[locale]}</span>
+      </p>
+      <p class="mt-6 text-5xl leading-none font-extrabold tracking-[-0.05em]">{project.name}<span class="text-primary">.</span></p>
+      <h3 class="mt-4 text-2xl leading-tight font-bold">{project.ad.headline[locale]}</h3>
+    </div>
+  </div>
+  <div class="flex flex-1 flex-col gap-5 p-7">
+    <p class="text-lg leading-snug text-base-content/75">{project.ad.pitch[locale]}</p>
+    <ul class="space-y-2.5">{project.ad.benefits[locale].map((b) => <li class="flex items-start gap-2.5"><span class="icon-[lucide--circle-check] mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true"></span>{b}</li>)}</ul>
+    {project.ad.integrations && (
+      <div class="border-t border-base-content/15 pt-4">
+        <p class="mb-2.5 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{project.ad.integrations.title[locale]}</p>
+        <ul class="flex flex-wrap items-center gap-2">
+          {project.ad.integrations.items.map((i) => <li class="badge badge-outline gap-1.5 font-mono"><span class:list={[i.icon, 'size-3.5']} aria-hidden="true"></span>{i.name}</li>)}
+          {project.ad.integrations.more && <li class="font-mono text-xs text-base-content/55">{project.ad.integrations.more[locale]}</li>}
+        </ul>
+      </div>
+    )}
+    <a class="btn btn-primary mt-auto self-start" href={href} rel="noopener">
+      {!project.url && <span class="icon-[simple-icons--whatsapp] size-4" aria-hidden="true"></span>}{project.ad.cta[locale]} →
+    </a>
+  </div>
+</article>

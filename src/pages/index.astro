@@ -1,0 +1,13 @@
+---
+const destination = '/pt-br/';
+---
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <link rel="canonical" href={new URL(destination, Astro.site)} />
+    <title>Gabriel Nobrega</title>
+  </head>
+  <body><a href={destination}>Continuar para o site</a></body>
+</html>

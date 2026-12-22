@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { locales, type Locale } from '../../lib/i18n';
+import { company, companyProjects } from '../../data/company-projects';
+import projects from '../../data/projects';
+import { getStats } from '../../lib/stats';
+import { localPath } from '../../lib/i18n';
+export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
+
+const locale = Astro.params.lang as Locale;
+const s = await getStats();
+const nf = new Intl.NumberFormat(locale);
+const df = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
+const monthFmt = new Intl.DateTimeFormat(locale, { month: 'short' });
+
+const l = ({
+  'pt-br': { ongoing: 'em andamento', ongoingLead: 'O que está sendo construído agora: produtos da Nobrega.Tech e os projetos open-source em que estou trabalhando.', companyHead: 'na nobrega.tech', ossHead: 'open source', inDev: 'em desenvolvimento', title: 'Estatísticas', lead: 'Números públicos sobre o que eu construo e escrevo, coletados automaticamente do GitHub, WakaTime, npm e Medium a cada publicação do site.', repos: 'repositórios', stars: 'estrelas', forks: 'forks', followers: 'seguidores', since: 'no GitHub desde', contrib: 'contribuições no último ano', languages: 'linguagens mais usadas', languagesNote: 'por número de repositórios', top: 'repositórios mais estrelados', waka: 'tempo de código', wakaRange: 'últimos 7 dias', wakaTotal: 'total', wakaAvg: 'média diária', wakaLangs: 'linguagens', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sem atividade registrada nos últimos 7 dias.', npm: 'downloads no npm', npmRange: 'último ano', npmTotal: 'downloads no total', medium: 'artigos no Medium', updated: 'Atualizado em', unavailable: 'Fonte indisponível no momento.', less: 'menos', more: 'mais', profile: 'Ver perfil' },
+  en: { ongoing: 'in progress', ongoingLead: 'What is being built right now: Nobrega.Tech products and the open-source projects I am working on.', companyHead: 'at nobrega.tech', ossHead: 'open source', inDev: 'in development', title: 'Stats', lead: 'Public numbers about what I build and write, collected automatically from GitHub, WakaTime, npm, and Medium every time the site is published.', repos: 'repositories', stars: 'stars', forks: 'forks', followers: 'followers', since: 'on GitHub since', contrib: 'contributions in the last year', languages: 'most used languages', languagesNote: 'by number of repositories', top: 'most starred repositories', waka: 'coding time', wakaRange: 'last 7 days', wakaTotal: 'total', wakaAvg: 'daily average', wakaLangs: 'languages', wakaEditors: 'editors', wakaOs: 'systems', wakaEmpty: 'No activity recorded in the last 7 days.', npm: 'npm downloads', npmRange: 'last year', npmTotal: 'downloads in total', medium: 'Medium articles', updated: 'Updated on', unavailable: 'Source unavailable right now.', less: 'less', more: 'more', profile: 'View profile' },
+  es: { ongoing: 'en curso', ongoingLead: 'Lo que se está construyendo ahora: productos de Nobrega.Tech y los proyectos open source en los que estoy trabajando.', companyHead: 'en nobrega.tech', ossHead: 'open source', inDev: 'en desarrollo', title: 'Estadísticas', lead: 'Números públicos sobre lo que construyo y escribo, recopilados automáticamente de GitHub, WakaTime, npm y Medium cada vez que se publica el sitio.', repos: 'repositorios', stars: 'estrellas', forks: 'forks', followers: 'seguidores', since: 'en GitHub desde', contrib: 'contribuciones en el último año', languages: 'lenguajes más usados', languagesNote: 'por número de repositorios', top: 'repositorios con más estrellas', waka: 'tiempo de código', wakaRange: 'últimos 7 días', wakaTotal: 'total', wakaAvg: 'promedio diario', wakaLangs: 'lenguajes', wakaEditors: 'editores', wakaOs: 'sistemas', wakaEmpty: 'Sin actividad registrada en los últimos 7 días.', npm: 'descargas en npm', npmRange: 'último año', npmTotal: 'descargas en total', medium: 'artículos en Medium', updated: 'Actualizado el', unavailable: 'Fuente no disponible en este momento.', less: 'menos', more: 'más', profile: 'Ver perfil' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+
+// Open source em andamento: escolhidos a dedo (não é o mesmo que status 'experimental').
+const ONGOING_OSS = ['hypermarkup', 'titlefx'];
+const ossOngoing = ONGOING_OSS.map((slug) => projects[locale].find((p) => p.slug === slug)).filter((p) => p !== undefined);
+const ongoingCount = companyProjects.length + ossOngoing.length;
+const g = s.github;
+const tiles = g ? [
+  { value: nf.format(ongoingCount), label: l.ongoing, accent: true },
+  { value: nf.format(g.repos), label: l.repos },
+  { value: `★ ${nf.format(g.stars)}`, label: l.stars },
+  { value: nf.format(g.forks), label: l.forks },
+  { value: nf.format(g.followers), label: l.followers },
+] : [];
+const maxLang = g?.languages[0]?.count ?? 1;
+const maxNpm = s.npm?.packages[0]?.downloads ?? 1;
+
+// Rótulos de mês sobre o calendário: na primeira semana de cada mês.
+const monthLabels = (s.contributions?.weeks ?? []).map((week, i, all) => {
+  const first = week[0]?.date;
+  if (!first) return '';
+  const m = first.slice(0, 7);
+  const prev = all[i - 1]?.[0]?.date?.slice(0, 7);
+  return i > 0 && m !== prev ? monthFmt.format(new Date(`${first}T12:00:00Z`)).replace('.', '') : '';
+});
+const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0'); })();
+---
+<BaseLayout title={l.title} description={l.lead}>
+  <section class="relative overflow-hidden border-b border-base-300">
+    <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="page-shell relative py-20 sm:py-24">
+      <p class="kicker mb-5"><span class="kicker-index">~/</span>stats</p>
+      <h1 class="text-6xl leading-[.9] font-extrabold tracking-[-0.06em] sm:text-8xl">{l.title}<span class="text-primary">.</span></h1>
+      <p class="mt-8 max-w-2xl text-xl leading-snug text-base-content/75 sm:text-2xl">{l.lead}</p>
+      {tiles.length > 0 && (
+        <dl class="mt-12 grid max-w-5xl grid-cols-2 border-t border-l border-base-content/80 sm:grid-cols-5">
+          {tiles.map((t) => (
+            <div class="border-r border-b border-base-content/80 bg-base-100/70 p-5">
+              <dt class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{t.label}</dt>
+              <dd class:list={['mt-2 text-4xl font-extrabold tracking-tight', t.accent && 'text-primary']}>{t.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </section>
+
+  <div class="page-shell space-y-20 py-20">
+    <!-- Em andamento -->
+    <section aria-labelledby="ongoing-heading">
+      <h2 id="ongoing-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // {l.ongoing} <span class="text-base-content/40">({ongoingCount})</span></h2>
+      <p class="mt-3 mb-8 max-w-2xl text-base-content/65">{l.ongoingLead}</p>
+      <div class="grid gap-10 lg:grid-cols-2">
+        <div>
+          <p class="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55"><span class="icon-[lucide--briefcase-business] size-4" aria-hidden="true"></span><a class="link link-hover" href={company.url} rel="noopener">{l.companyHead} ↗</a></p>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {companyProjects.map((p) => (
+              <li class="slab flex flex-col gap-2 p-5">
+                <p class="text-xl font-bold">{p.url ? <a class="hover:text-primary" href={p.url} rel="noopener">{p.name} ↗</a> : p.name}</p>
+                <p class="font-mono text-xs text-base-content/55">{p.tagline[locale]}</p>
+                <p class="text-sm text-base-content/70">{p.description[locale]}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55"><span class="icon-[lucide--flask-conical] size-4" aria-hidden="true"></span>{l.ossHead}</p>
+          <ul class="border-t border-base-content/80">
+            {ossOngoing.map((p) => (
+              <li class="border-b border-base-content/15"><a class="group flex items-baseline justify-between gap-4 py-3" href={localPath(locale, `portfolio/${p.slug}`)}><span class="font-bold group-hover:text-primary">{p.title}</span><span class="font-mono text-xs text-base-content/50">{p.tags.slice(0, 2).join(' · ')}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub -->
+    <section aria-labelledby="gh-heading">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h2 id="gh-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // github</h2>
+        <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://github.com/ganobrega" rel="me noopener"><span class="icon-[simple-icons--github] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
+      </div>
+
+      {!g && !s.contributions && <p class="text-base-content/60">{l.unavailable}</p>}
+
+      {s.contributions && (
+        <div class="slab mb-10 p-5 sm:p-6">
+          <p class="mb-5 flex flex-wrap items-baseline gap-x-3"><span class="text-4xl font-extrabold tracking-tight">{nf.format(s.contributions.total)}</span><span class="font-mono text-sm text-base-content/60">{l.contrib}</span></p>
+          <div class="overflow-x-auto pb-1">
+            <div class="calendar" style={`--weeks:${s.contributions.weeks.length}`} role="img" aria-label={`${nf.format(s.contributions.total)} ${l.contrib}`}>
+              <div class="calendar-months" aria-hidden="true">{monthLabels.map((m) => <span>{m}</span>)}</div>
+              <div class="calendar-grid" aria-hidden="true">
+                {s.contributions.weeks.map((week, i) => (
+                  <div class="calendar-week" style={i === 0 ? `margin-top:calc(${new Date(`${week[0].date}T12:00:00Z`).getUTCDay()} * (var(--cell) + var(--gap)))` : undefined}>
+                    {week.map((day) => <span class={`cell level-${day.level}`} title={`${day.count} · ${df.format(new Date(`${day.date}T12:00:00Z`))}`}></span>)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 flex items-center justify-end gap-1.5 font-mono text-[0.7rem] text-base-content/50" aria-hidden="true">
+            {l.less}{[0, 1, 2, 3, 4].map((n) => <span class={`cell level-${n}`}></span>)}{l.more}
+          </p>
+        </div>
+      )}
+
+      {g && (
+        <div class="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.languages} <span class="normal-case tracking-normal text-base-content/40">· {l.languagesNote}</span></p>
+            <ul class="space-y-3">
+              {g.languages.map((lang) => (
+                <li>
+                  <div class="mb-1 flex justify-between font-mono text-sm"><span>{lang.name}</span><span class="text-base-content/55">{lang.count}</span></div>
+                  <progress class="progress progress-primary h-2.5" value={lang.count} max={maxLang}></progress>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-6 font-mono text-xs text-base-content/50">{l.since} {g.since}</p>
+          </div>
+          <div>
+            <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.top}</p>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {g.top.map((repo) => (
+                <li>
+                  <a class="slab slab-hover flex h-full flex-col gap-1.5 p-4" href={repo.url} rel="noopener">
+                    <span class="flex items-center justify-between gap-2 font-bold"><span class="truncate">{repo.name}</span><span class="flex shrink-0 items-center gap-1 font-mono text-xs font-normal text-base-content/60"><span class="icon-[lucide--star] size-3.5" aria-hidden="true"></span>{repo.stars}</span></span>
+                    {repo.description && <span class="line-clamp-2 text-sm text-base-content/65">{repo.description}</span>}
+                    {repo.language && <span class="badge badge-outline badge-sm mt-auto font-mono">{repo.language}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- WakaTime -->
+    <section aria-labelledby="waka-heading">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h2 id="waka-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // wakatime · {l.waka} <span class="normal-case tracking-normal text-base-content/40">({l.wakaRange})</span></h2>
+        <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://wakatime.com/@ganobrega" rel="me noopener"><span class="icon-[simple-icons--wakatime] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
+      </div>
+      {s.wakatime ? (
+        <div class="grid gap-8 md:grid-cols-[14rem_1fr]">
+          <dl class="slab space-y-4 self-start p-5 font-mono text-sm">
+            <div><dt class="text-base-content/50">{l.wakaTotal}</dt><dd class="text-2xl font-extrabold">{s.wakatime.total}</dd></div>
+            <div><dt class="text-base-content/50">{l.wakaAvg}</dt><dd class="text-lg font-bold">{s.wakatime.average}</dd></div>
+          </dl>
+          <div class="grid gap-8 sm:grid-cols-3">
+            {[[l.wakaLangs, s.wakatime.languages], [l.wakaEditors, s.wakatime.editors], [l.wakaOs, s.wakatime.systems]].map(([label, items]) => (
+              <div>
+                <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{label as string}</p>
+                <ul class="space-y-3">
+                  {(items as { name: string; percent: number; text: string }[]).map((it) => (
+                    <li>
+                      <div class="mb-1 flex justify-between gap-2 font-mono text-sm"><span class="truncate">{it.name}</span><span class="shrink-0 text-base-content/55">{it.text}</span></div>
+                      <progress class="progress progress-primary h-2" value={it.percent} max="100"></progress>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p class="flex items-center gap-2 font-mono text-sm text-base-content/60"><span class="icon-[lucide--moon-star] size-4 text-primary" aria-hidden="true"></span>{l.wakaEmpty}</p>
+      )}
+    </section>
+
+    <!-- npm -->
+    {s.npm && (
+      <section aria-labelledby="npm-heading">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="npm-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // npm · {l.npm} <span class="normal-case tracking-normal text-base-content/40">({l.npmRange})</span></h2>
+          <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://www.npmjs.com/~ganobrega" rel="me noopener"><span class="icon-[simple-icons--npm] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
+        </div>
+        <div class="grid gap-8 md:grid-cols-[14rem_1fr]">
+          <div class="slab self-start p-5"><p class="text-4xl font-extrabold tracking-tight">{nf.format(s.npm.total)}</p><p class="mt-1 font-mono text-sm text-base-content/60">{l.npmTotal}</p></div>
+          <ul class="space-y-3">
+            {s.npm.packages.map((p) => (
+              <li>
+                <div class="mb-1 flex justify-between gap-2 font-mono text-sm"><a class="truncate hover:text-primary" href={`https://www.npmjs.com/package/${p.name}`} rel="noopener">{p.name}</a><span class="shrink-0 text-base-content/55">{nf.format(p.downloads)}</span></div>
+                <progress class="progress progress-primary h-2" value={p.downloads} max={maxNpm}></progress>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <!-- Medium -->
+    {s.medium && (
+      <section aria-labelledby="medium-heading">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="medium-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // medium · {l.medium} <span class="normal-case tracking-normal text-base-content/40">({s.medium.posts.length})</span></h2>
+          <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://medium.com/@ganobrega" rel="me noopener"><span class="icon-[simple-icons--medium] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
+        </div>
+        <ul class="border-t border-base-content/80">
+          {s.medium.posts.map((p) => (
+            <li class="border-b border-base-content/15">
+              <a class="group grid gap-1 py-5 sm:grid-cols-[8rem_1fr] sm:gap-6" href={p.url} rel="noopener">
+                <span class="font-mono text-sm text-base-content/55">{df.format(new Date(`${p.date}T12:00:00Z`))}</span>
+                <span class="text-lg font-bold group-hover:text-primary">{p.title} ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+
+    <p class="font-mono text-xs text-base-content/45">{l.updated} {df.format(new Date(s.at))}</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .calendar { --cell: 0.72rem; --gap: 3px; width: max-content; }
+  .calendar-months, .calendar-grid { display: grid; grid-template-columns: repeat(var(--weeks), var(--cell)); column-gap: var(--gap); }
+  .calendar-months { margin-bottom: 6px; height: 1rem; font-family: var(--font-mono); font-size: 0.65rem; color: color-mix(in oklch, var(--color-base-content) 55%, transparent); white-space: nowrap; }
+  .calendar-week { display: grid; grid-auto-rows: var(--cell); row-gap: var(--gap); }
+  .cell { display: inline-block; width: var(--cell); height: var(--cell); border-radius: 2px; }
+  p .cell { width: 0.65rem; height: 0.65rem; }
+  .level-0 { background: color-mix(in oklch, var(--color-base-content) 8%, transparent); }
+  .level-1 { background: color-mix(in oklch, var(--color-primary) 30%, transparent); }
+  .level-2 { background: color-mix(in oklch, var(--color-primary) 55%, transparent); }
+  .level-3 { background: color-mix(in oklch, var(--color-primary) 80%, transparent); }
+  .level-4 { background: var(--color-primary); }
+</style>

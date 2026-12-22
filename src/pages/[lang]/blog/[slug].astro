@@ -1,0 +1,11 @@
+---
+// Endereço antigo: /blog/<post>/ virou /posts/<post>/, para não quebrar links já compartilhados.
+import { getCollection } from 'astro:content';
+import { postSlug, postUrl } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
+  return posts.map((post) => ({ params: { lang: post.data.locale, slug: postSlug(post) }, props: { post } }));
+}
+return Astro.redirect(postUrl(Astro.props.post), 301);
+---

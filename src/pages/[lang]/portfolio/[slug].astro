@@ -1,0 +1,151 @@
+---
+import { Code } from 'astro:components';
+import { getCollection } from 'astro:content';
+import { detailsBySlug } from '../../../data/project-details';
+import projects from '../../../data/projects';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) => projects[lang].map((project) => ({ params: { lang, slug: project.slug } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const t = ui[locale];
+const list = projects[locale];
+const index = list.findIndex((p) => p.slug === Astro.params.slug);
+const project = list[index];
+const info = detailsBySlug[project.slug];
+const prev = list[(index - 1 + list.length) % list.length];
+const next = list[(index + 1) % list.length];
+
+const published = new Set((await getCollection('blog')).filter((p) => !p.data.draft).map((p) => p.id.replace(/^.*\//, '').replace(/\.(md|mdx)$/, '')));
+const postHref = info?.post && published.has(info.post) ? `/pt-br/posts/${info.post}/` : undefined;
+
+const l = ({
+  'pt-br': { back: 'portfólio', why: 'sobre o projeto', features: 'recursos', roadmap: 'em desenvolvimento', install: 'instalação', usage: 'uso', code: 'Ver código no GitHub', demo: 'Ver demo', npm: 'Ver no npm', post: 'Ler o artigo', meta: 'detalhes', year: 'ano', category: 'categoria', license: 'licença', stars: 'estrelas', status: 'status', stack: 'stack', prev: 'anterior', next: 'próximo' },
+  en: { back: 'portfolio', why: 'about the project', features: 'features', roadmap: 'in progress', install: 'install', usage: 'usage', code: 'View code on GitHub', demo: 'View demo', npm: 'View on npm', post: 'Read the article (PT)', meta: 'details', year: 'year', category: 'category', license: 'license', stars: 'stars', status: 'status', stack: 'stack', prev: 'previous', next: 'next' },
+  es: { back: 'portafolio', why: 'sobre el proyecto', features: 'funciones', roadmap: 'en desarrollo', install: 'instalación', usage: 'uso', code: 'Ver código en GitHub', demo: 'Ver demo', npm: 'Ver en npm', post: 'Leer el artículo (PT)', meta: 'detalles', year: 'año', category: 'categoría', license: 'licencia', stars: 'estrellas', status: 'estado', stack: 'stack', prev: 'anterior', next: 'siguiente' },
+} satisfies Record<Locale, Record<string, string>>)[locale];
+
+/** `código` inline dos textos vira <code>; o resto é escapado. */
+const rich = (s: string) =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+const features = info?.features ?? [];
+const done = features.filter((f) => !f.wip);
+const wip = features.filter((f) => f.wip);
+const isNpm = project.demo?.includes('npmjs.com');
+const sections = [info?.why?.length && 'why', features.length && 'features', info?.install?.length && 'install', info?.usage?.length && 'usage'].filter(Boolean) as string[];
+const num = (key: string) => String(sections.indexOf(key) + 1).padStart(2, '0');
+---
+<BaseLayout title={`${project.title} · ${t.work}`} description={project.description}>
+  <section class="relative overflow-hidden border-b border-base-300">
+    <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="page-shell relative py-16 sm:py-20">
+      <a class="kicker hover:text-primary" href={localPath(locale, 'portfolio')}>← ~/{l.back}</a>
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        {project.isNew && <span class="badge badge-accent badge-sm font-mono uppercase">{t.newBadge}</span>}
+        {project.status === 'production' && <span class="badge badge-outline badge-sm gap-1.5 font-mono"><span class="size-2 rounded-full bg-success" aria-hidden="true"></span>{t.production}</span>}
+        {project.status === 'experimental' && <span class="badge badge-outline badge-sm gap-1 font-mono"><span class="icon-[lucide--flask-conical] size-3.5" aria-hidden="true"></span>{t.experimental}</span>}
+        <span class="badge badge-ghost badge-sm font-mono">#{project.category.toLowerCase()}</span>
+      </div>
+      <h1 class="mt-5 text-5xl leading-[.95] font-extrabold tracking-[-0.05em] break-words sm:text-7xl">{project.title}<span class="text-primary">.</span></h1>
+      <p class="mt-6 max-w-2xl text-xl leading-snug text-base-content/75 sm:text-2xl">{project.description}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={project.url} rel="noopener"><span class="icon-[simple-icons--github] size-4" aria-hidden="true"></span>{l.code}</a>
+        {project.demo && <a class="btn btn-outline" href={project.demo} rel="noopener"><span class:list={[isNpm ? 'icon-[simple-icons--npm]' : 'icon-[lucide--external-link]', 'size-4']} aria-hidden="true"></span>{isNpm ? l.npm : l.demo}</a>}
+        {postHref && <a class="btn btn-ghost" href={postHref}><span class="icon-[lucide--book-open] size-4" aria-hidden="true"></span>{l.post}</a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section page-shell grid gap-12 lg:grid-cols-[1fr_18rem]">
+    <div class="min-w-0 space-y-14">
+      {info?.why?.length && (
+        <div>
+          <h2 class="kicker mb-5 text-sm"><span class="kicker-index">{num('why')}</span> // {l.why}</h2>
+          <div class="project-prose space-y-4 text-lg leading-relaxed text-base-content/80">{info.why.map((p) => <p set:html={rich(p[locale])} />)}</div>
+          {info.note && <p class="mt-5 flex items-center gap-2 font-mono text-sm text-base-content/60"><span class="icon-[lucide--info] size-4 text-primary" aria-hidden="true"></span>{info.note[locale]}</p>}
+        </div>
+      )}
+
+      {features.length > 0 && (
+        <div>
+          <h2 class="kicker mb-5 text-sm"><span class="kicker-index">{num('features')}</span> // {l.features}</h2>
+          {done.length > 0 && (
+            <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {done.map((f) => <li class="flex items-start gap-2.5"><span class="icon-[lucide--check] mt-1 size-4 shrink-0 text-primary" aria-hidden="true"></span>{f.label[locale]}</li>)}
+            </ul>
+          )}
+          {wip.length > 0 && (
+            <div class:list={[done.length > 0 && 'mt-7']}>
+              <p class="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-base-content/50">{l.roadmap}</p>
+              <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {wip.map((f) => <li class="flex items-start gap-2.5 text-base-content/60"><span class="icon-[lucide--hammer] mt-1 size-4 shrink-0" aria-hidden="true"></span>{f.label[locale]}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {[['install', info?.install], ['usage', info?.usage]].map(([key, snippets]) => Array.isArray(snippets) && snippets.length > 0 && (
+        <div>
+          <h2 class="kicker mb-5 text-sm"><span class="kicker-index">{num(key as string)}</span> // {l[key as 'install' | 'usage']}</h2>
+          <div class="space-y-5">
+            {snippets.map((s) => (
+              <figure class="project-code">
+                {s.caption && <figcaption class="mb-2 font-mono text-xs text-base-content/60"><span class="text-primary">$</span> {s.caption[locale]}</figcaption>}
+                <Code code={s.code} lang={s.lang as any} />
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <dl class="slab space-y-4 p-5 font-mono text-sm">
+        <p class="kicker">{l.meta}</p>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.year}</dt><dd class="font-semibold">{project.year}</dd></div>
+        <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.category}</dt><dd>{project.category}</dd></div>
+        {info?.license && <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.license}</dt><dd>{info.license}</dd></div>}
+        {project.stars ? <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.stars}</dt><dd class="flex items-center gap-1"><span class="icon-[lucide--star] size-3.5" aria-hidden="true"></span>{project.stars}</dd></div> : null}
+        <div>
+          <dt class="mb-2 text-base-content/50"><span class="text-primary">$</span> {l.stack}</dt>
+          <dd><ul class="flex flex-wrap gap-1.5">{project.tags.map((tag) => <li class="badge badge-outline badge-sm font-mono">{tag}</li>)}</ul></dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <nav class="page-shell grid gap-4 pb-20 sm:grid-cols-2" aria-label={t.work}>
+    <a class="slab slab-hover block p-5" href={localPath(locale, `portfolio/${prev.slug}`)}>
+      <span class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/50">← {l.prev}</span>
+      <span class="mt-1 block text-xl font-bold">{prev.title}</span>
+    </a>
+    <a class="slab slab-hover block p-5 text-right" href={localPath(locale, `portfolio/${next.slug}`)}>
+      <span class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/50">{l.next} →</span>
+      <span class="mt-1 block text-xl font-bold">{next.title}</span>
+    </a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .project-prose :global(code) {
+    border-radius: var(--radius-field);
+    background: color-mix(in oklch, var(--color-base-300) 70%, transparent);
+    padding: 0.1em 0.4em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .project-code :global(pre) {
+    overflow-x: auto;
+    border: 1px solid var(--color-base-content);
+    border-radius: var(--radius-box);
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+</style>
