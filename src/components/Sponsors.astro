@@ -1,5 +1,5 @@
 ---
-// Faixa de patrocinadores, abaixo do menu. A lista fica em src/data/sponsors.ts.
+// Faixa de patrocinadores, abaixo do menu. Só aparece quando há algum em src/data/sponsors.ts.
 import sponsors from '../data/sponsors';
 import { localPath, type Locale } from '../lib/i18n';
 
@@ -11,7 +11,7 @@ const l = ({
   es: { title: 'Patrocinadores', join: 'Sé patrocinador' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 ---
-<aside class="border-b border-base-300 print:hidden" aria-label={l.title}>
+{sponsors.length > 0 && <aside class="border-b border-base-300 print:hidden" aria-label={l.title}>
   <div class="page-shell flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-3">
     <p class="font-mono text-[0.7rem] tracking-[0.12em] text-base-content/60 uppercase">{l.title}</p>
     {sponsors.map((s) => (
@@ -21,4 +21,4 @@ const l = ({
     ))}
     <a class="font-mono text-xs text-base-content/70 transition hover:text-primary" href={localPath(locale, 'sponsor')}>+ {l.join}</a>
   </div>
-</aside>
+</aside>}

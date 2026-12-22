@@ -31,7 +31,7 @@ const person = (locale: Locale) => ({
   jobTitle: 'Senior Full Stack Developer',
   address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
   worksFor: { '@type': 'Organization', name: 'Nobrega.Tech', url: 'https://nobrega.tech' },
-  sameAs: ['https://github.com/ganobrega', 'https://www.linkedin.com/in/gabriel-nobrega/', 'https://medium.com/@ganobrega', 'https://x.com/ganobr'],
+  sameAs: ['https://github.com/ganobrega', 'https://www.linkedin.com/in/gabriel-nobrega/', 'https://x.com/ganobr'],
 });
 
 type Page = { locale: Locale; url: string; title: string; description: string; image: string; type: PageType; trail: Trail; article?: Article };

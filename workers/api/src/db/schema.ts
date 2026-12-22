@@ -1,10 +1,22 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const views = sqliteTable('views', {
   path: text('path').primaryKey(),
   count: integer('count').notNull().default(0),
 });
+
+/** Totais do site por dia. Não guarda quem visitou nem liga uma linha à outra. */
+export const dailyStats = sqliteTable(
+  'daily_stats',
+  {
+    day: text('day').notNull(),
+    kind: text('kind', { enum: ['visitor', 'page', 'source', 'country', 'device'] }).notNull(),
+    value: text('value').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind, t.value] })],
+);
 
 export const viewHits = sqliteTable(
   'view_hits',

@@ -52,9 +52,6 @@ const company = post.data.case ? cases[locale].find((c) => c.slug === post.data.
 </BaseLayout>
 
 <script>
-  import { countRead } from '../../../lib/views';
-  countRead(location.pathname);
-
   // Só baixa a animação nos artigos que têm um benchmark.
   const benches = document.querySelectorAll<HTMLElement>('.bench');
   if (benches.length) import('../../../lib/bench').then(({ initBench }) => benches.forEach(initBench));

@@ -7,14 +7,6 @@ type Study = { course: string; institution: string; period: string };
 type Certificate = { name: string; year: string };
 type Country = { name: string; icon: string };
 type Language = { name: string; level?: string; icon: string };
-/** Mês de nascimento (AAAA-MM), sem o dia de propósito: o repositório é público. */
-const born = '1998-11';
-/** Idade na data do build; muda no dia 1º do mês de nascimento. */
-export const age = (now = new Date()) => {
-  const [year, month] = born.split('-').map(Number);
-  return now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
-};
-
 type About = { relocation: string; /** Descendência da família. */ heritage: string; languages: Language[]; countries: Country[]; headline: string; location: string; bio: string[]; jobs: Job[]; education: Study[]; certificates: Certificate[]; skills: string[] };
 
 const skills = [

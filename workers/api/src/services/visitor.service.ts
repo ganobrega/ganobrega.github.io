@@ -2,7 +2,7 @@ import { eq, lt } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { salts, viewHits } from '../db/schema';
 
-export type Visitor = { ip: string; userAgent: string };
+export type Visitor = { ip: string; userAgent: string; country: string };
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
 
@@ -18,6 +18,7 @@ export function visitorFrom(request: Request): Visitor {
   return {
     ip: request.headers.get('CF-Connecting-IP') ?? '',
     userAgent: request.headers.get('User-Agent') ?? '',
+    country: request.headers.get('CF-IPCountry') ?? '',
   };
 }
 

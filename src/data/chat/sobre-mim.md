@@ -87,7 +87,7 @@ Sim: hypermarkup (motor HTML em Rust), titlefx (biblioteca para document.title),
 en: Yes: hypermarkup (an HTML engine in Rust), titlefx (a document.title library), sizof (a CLI on npm), parcel-optimizer-html-gtm, VTEXP, VTEXY, and nextjs-mobile-first. All at github.com/ganobrega.
 es: Sí: hypermarkup (motor HTML en Rust), titlefx (biblioteca para document.title), sizof (CLI en npm), parcel-optimizer-html-gtm, VTEXP, VTEXY y nextjs-mobile-first. Todos en github.com/ganobrega.
 
-### Ele escreve artigos? Blog, Medium, conteúdo
-Sim, escreve sobre front-end, e-commerce e ferramentas para desenvolvedores no blog deste site e no Medium (medium.com/@ganobrega).
-en: Yes, he writes about front-end, e-commerce, and developer tools on this site's blog and on Medium (medium.com/@ganobrega).
-es: Sí, escribe sobre front-end, e-commerce y herramientas para desarrolladores en el blog de este sitio y en Medium (medium.com/@ganobrega).
+### Ele escreve artigos? Blog, conteúdo
+Sim, escreve sobre front-end, e-commerce e ferramentas para desenvolvedores no blog deste site.
+en: Yes, he writes about front-end, e-commerce, and developer tools on this site's blog.
+es: Sí, escribe sobre front-end, e-commerce y herramientas para desarrolladores en el blog de este sitio.

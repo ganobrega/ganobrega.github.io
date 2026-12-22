@@ -1,11 +1,13 @@
-import { MAX_VIEW_PATHS, type HitResponse, type ViewsResponse } from '@ganobrega/shared';
+import { isPostPath, MAX_VIEW_PATHS, type HitResponse, type ViewsResponse } from '@ganobrega/shared';
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { views } from '../db/schema';
+import { createStatsService } from './stats.service';
 import { createVisitorService, type Visitor } from './visitor.service';
 
 export function createViewsService(db: Db) {
   const visitors = createVisitorService(db);
+  const stats = createStatsService(db);
 
   async function countOf(path: string): Promise<number> {
     const row = await db.select({ count: views.count }).from(views).where(eq(views.path, path)).get();
@@ -23,10 +25,12 @@ export function createViewsService(db: Db) {
   }
 
   return {
-    async hit(path: string, visitor: Visitor): Promise<HitResponse> {
+    /** Soma a visita nos totais do site. Só os artigos têm a contagem pública de leituras. */
+    async hit(path: string, visitor: Visitor, source?: unknown): Promise<HitResponse> {
       if (visitors.isBot(visitor)) return { path, count: null, counted: false };
-      if (!(await visitors.isNewVisit(visitor, path))) return { path, count: await countOf(path), counted: false };
-      return { path, count: await increment(path), counted: true };
+      if (!(await visitors.isNewVisit(visitor, path))) return { path, count: isPostPath(path) ? await countOf(path) : null, counted: false };
+      await stats.record(path, visitor, source);
+      return { path, count: isPostPath(path) ? await increment(path) : null, counted: true };
     },
 
     async counts(paths: string[]): Promise<ViewsResponse> {

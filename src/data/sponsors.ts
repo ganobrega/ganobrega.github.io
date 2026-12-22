@@ -10,7 +10,7 @@ export type Sponsor = {
   tagline: Record<Locale, string>;
 };
 
-/** Patrocinadores ativos, na ordem em que aparecem. Vazio: a faixa mostra só o convite. */
+/** Patrocinadores ativos, na ordem em que aparecem. Vazio: a faixa não aparece. */
 const sponsors: Sponsor[] = [];
 
 export default sponsors;

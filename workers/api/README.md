@@ -4,8 +4,9 @@ Worker da Cloudflare com a API do site, feito com [Hono](https://hono.dev), Type
 
 | Rota | O que faz |
 |---|---|
-| `POST /views/hit` | Soma uma leitura: `{ "path": "/pt-br/blog/slug/" }` → `{ path, count }` |
+| `POST /views/hit` | Conta uma visita: `{ "path": "/pt-br/blog/slug/", "source": "instagram" }` → `{ path, count, counted }`. `count` só vem nos artigos. |
 | `GET /views?paths=a,b` | Contagem de leituras de vários artigos |
+| `GET /stats?days=30` | Totais do site no período: pessoas, páginas, origens, países e aparelhos. **Só com token.** |
 | `POST /contact` | Recebe uma mensagem do formulário de contato do site |
 | `GET /contact/messages` | Lista as mensagens (`?unread=1` só as não lidas). **Só com token.** |
 | `PATCH /contact/messages/:id` | Marca como lida ou não lida: `{ "read": true }`. **Só com token.** |
@@ -32,15 +33,27 @@ Proteções contra spam: só aceita o site como origem, um campo escondido (`web
 
 As mensagens têm dados pessoais (nome e contato). Apague com `DELETE` depois de responder ou quando a pessoa pedir.
 
-## Leituras repetidas
+## Visitas do site
 
-Cada pessoa conta uma vez por artigo por dia: apertar F5 não soma de novo. Para isso, o worker guarda só um hash SHA-256 de `chave do dia + IP + navegador + artigo`:
+Toda página do site chama `POST /views/hit`. A tabela `daily_stats` guarda só totais por dia (`visitor`, `page`, `source`, `country`, `device`), sem ligar uma linha à outra.
+
+```sh
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://<url-da-api>/stats?days=30"
+```
+
+- **Origem:** o `utm_source` do endereço ou o domínio do site anterior. Sem nenhum dos dois, `direct`.
+- **Origem, país e aparelho** entram uma vez por pessoa por dia, na primeira página aberta.
+- **País:** vem do cabeçalho `CF-IPCountry`, que a Cloudflare preenche.
+
+## Visitas repetidas
+
+Cada pessoa conta uma vez por página por dia: apertar F5 não soma de novo. Para isso, o worker guarda só um hash SHA-256 de `chave do dia + IP + navegador + página`:
 
 - a chave do dia é aleatória, gerada pelo próprio worker e apagada no dia seguinte;
 - o hash fica guardado no máximo até a limpeza diária (cron às 03:00 UTC, em `wrangler.jsonc`);
 - IP e navegador nunca são gravados, e sem a chave o hash não pode ser revertido nem ligado a outro dia.
 
-Não há cookie, fingerprint nem identificador permanente de quem leu.
+Não há cookie, fingerprint nem identificador permanente de quem visitou.
 
 ## Estrutura
 

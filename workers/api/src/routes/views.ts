@@ -1,4 +1,4 @@
-import { isPostPath } from '@ganobrega/shared';
+import { isPagePath, isPostPath } from '@ganobrega/shared';
 import { Hono } from 'hono';
 import type { Env } from '../env';
 import { requireSiteOrigin } from '../middleware/origin';
@@ -8,10 +8,10 @@ import { visitorFrom } from '../services/visitor.service';
 const views = new Hono<Env>();
 
 views.post('/hit', requireSiteOrigin, async (c) => {
-  const body = await c.req.json<{ path?: unknown }>().catch(() => ({ path: undefined }));
+  const body = await c.req.json<{ path?: unknown; source?: unknown }>().catch(() => ({ path: undefined, source: undefined }));
   const path = typeof body.path === 'string' ? body.path : '';
-  if (!isPostPath(path)) return c.json({ error: 'path' }, 400);
-  return c.json(await createViewsService(c.var.db).hit(path, visitorFrom(c.req.raw)));
+  if (!isPagePath(path)) return c.json({ error: 'path' }, 400);
+  return c.json(await createViewsService(c.var.db).hit(path, visitorFrom(c.req.raw), body.source));
 });
 
 views.get('/', async (c) => {

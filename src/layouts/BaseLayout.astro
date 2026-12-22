@@ -48,7 +48,6 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     { href: phone.whatsapp, label: 'whatsapp', icon: 'icon-[simple-icons--whatsapp]', rel: 'me noopener' },
     { href: 'https://github.com/ganobrega', label: 'github', icon: 'icon-[simple-icons--github]', rel: 'me noopener' },
     { href: 'https://www.linkedin.com/in/gabriel-nobrega/', label: 'linkedin', icon: 'icon-[simple-icons--linkedin]', rel: 'me noopener' },
-    { href: 'https://medium.com/@ganobrega', label: 'medium', icon: 'icon-[simple-icons--medium]', rel: 'me noopener' },
     { href: 'https://x.com/ganobr', label: 'x', icon: 'icon-[simple-icons--x]', rel: 'me noopener' },
   ] },
   { title: groupTitles.company, links: [
@@ -180,3 +179,8 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
     </footer>}
   </body>
 </html>
+
+<script>
+  import { countVisit } from '../lib/views';
+  countVisit();
+</script>

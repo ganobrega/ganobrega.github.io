@@ -1,5 +1,5 @@
 ---
-import about, { age, career, clients, monthYear, skillYears } from '../../data/about';
+import about, { career, clients, monthYear, skillYears } from '../../data/about';
 import likes from '../../data/likes';
 import { cases } from '../../data/projects';
 import BusinessCard from '../../components/BusinessCard.astro';
@@ -58,7 +58,6 @@ const shareLabel = { 'pt-br': 'Compartilhar', en: 'Share', es: 'Compartir' }[loc
       <dl class="slab space-y-3 p-5 font-mono text-sm">
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> name</dt><dd class="font-semibold">Gabriel Nobrega de Azevedo</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> role</dt><dd class="font-semibold">{me.headline}</dd></div>
-        <div><dt class="text-base-content/50"><span class="text-primary">$</span> age</dt><dd>{age()} {{ 'pt-br': 'anos', en: 'years old', es: 'años' }[locale]}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> location</dt><dd class="flex items-center gap-1.5"><span class="icon-[circle-flags--br] size-4 shrink-0" aria-hidden="true"></span>{me.location}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> heritage</dt><dd class="flex items-center gap-1.5"><span class="flex shrink-0 -space-x-1"><span class="icon-[circle-flags--it] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--pt] size-4" aria-hidden="true"></span></span>{me.heritage}</dd></div>
         <div><dt class="text-base-content/50"><span class="text-primary">$</span> next</dt><dd class="flex items-start gap-1.5"><span class="mt-0.5 flex shrink-0 -space-x-1"><span class="icon-[circle-flags--ie] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--us] size-4" aria-hidden="true"></span><span class="icon-[circle-flags--eu] size-4" aria-hidden="true"></span></span>{me.relocation}</dd>{goals && <dd><a class="link link-hover text-primary" href={postUrl(goals)}>{labels.goals} →</a></dd>}</div>
@@ -86,7 +85,7 @@ const shareLabel = { 'pt-br': 'Compartilhar', en: 'Share', es: 'Compartir' }[loc
           <dd class="text-6xl leading-none font-extrabold tracking-[-0.05em] text-primary">{yearsInMarket}</dd>
           <dt><span class="block text-xl font-bold">{xp.unit}</span><span class="font-mono text-sm text-base-content/60">{xp.since}</span></dt>
         </div>
-        <div class="slab flex items-baseline gap-4 p-6" title={clients.map((c) => c.name).join(', ')}>
+        <div class="slab flex items-baseline gap-4 p-6">
           <dd class="text-6xl leading-none font-extrabold tracking-[-0.05em] text-primary">{clients.length}</dd>
           <dt><span class="block text-xl font-bold">{xp.clients}</span><span class="font-mono text-sm text-base-content/60">{xp.clientsSub}</span></dt>
         </div>

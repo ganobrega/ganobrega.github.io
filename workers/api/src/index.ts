@@ -5,6 +5,7 @@ import type { Bindings, Env } from './env';
 import { withDb } from './middleware/db';
 import { corsForSite } from './middleware/origin';
 import contact from './routes/contact';
+import stats from './routes/stats';
 import views from './routes/views';
 import { createVisitorService } from './services/visitor.service';
 
@@ -14,6 +15,7 @@ app.use('*', corsForSite);
 app.use('*', withDb);
 
 app.route('/views', views);
+app.route('/stats', stats);
 app.route('/contact', contact);
 
 app.notFound((c) => c.json({ error: 'not found' }, 404));
