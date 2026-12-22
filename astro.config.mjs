@@ -6,11 +6,14 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Artigos publicados em /posts/ (e antes em /blog/) que mudaram de endereço: [idioma, slug antigo, slug novo].
 const movedPosts = [
-  ['en', 'why-astro', 'why-i-chose-astro-for-my-personal-site'],
-  ['es', 'por-que-astro', 'por-que-elegi-astro-para-mi-sitio-personal'],
+  ['en', 'why-astro', 'why-i-chose-astro-svelte-for-my-personal-site'],
+  ['en', 'why-i-chose-astro-for-my-personal-site', 'why-i-chose-astro-svelte-for-my-personal-site'],
+  ['es', 'por-que-astro', 'por-que-elegi-astro-svelte-para-mi-sitio-personal'],
+  ['es', 'por-que-elegi-astro-para-mi-sitio-personal', 'por-que-elegi-astro-svelte-para-mi-sitio-personal'],
   ['pt-br', 'case-sams-club-checkout', 'um-checkout-vtex-moderno-em-dois-arquivos-com-preact-vite-e-tailwind'],
   ['pt-br', 'case-suvinil', 'e-commerce-headless-na-vtex-com-nextjs-antes-de-existir-faststore'],
-  ['pt-br', 'por-que-astro', 'por-que-escolhi-astro-para-meu-site-pessoal'],
+  ['pt-br', 'por-que-astro', 'por-que-escolhi-astro-svelte-para-meu-site-pessoal'],
+  ['pt-br', 'por-que-escolhi-astro-para-meu-site-pessoal', 'por-que-escolhi-astro-svelte-para-meu-site-pessoal'],
   ['pt-br', 'renderizacao-otimizada-mobile-responsiva-desktop-nextjs', 'renderizacao-otimizada-para-mobile-e-responsiva-para-desktop-no-nextjs-9-4'],
   ['pt-br', 'vtexp-a-ferramenta-para-quem-trabalha-com-vtex', 'vtexp-a-ferramenta-para-quem-trabalha-com-vtex'],
 ];

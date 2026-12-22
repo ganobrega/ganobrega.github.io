@@ -255,3 +255,12 @@
   .resume-sheet { transition: filter 0.2s ease; }
   .resume-sheet.is-dimmed { filter: brightness(0.72) sepia(0.12); }
 }
+
+/* Comparação por tarefa nos artigos: barras em % do mais rápido de cada grupo */
+.article-prose .race { margin-block: 2.5rem; display: grid; gap: 2rem; }
+.article-prose .race h3 { margin: 0 0 .75rem; font-size: 1rem; line-height: 1.4; letter-spacing: 0; }
+.article-prose .race h3::before { content: none; }
+.article-prose .race p { margin: 0; padding-block: .3rem; display: grid; grid-template-columns: 4.5rem 1fr 3rem; align-items: center; gap: .75rem; font-size: .9rem; line-height: 1.4; }
+.article-prose .race i { height: .75rem; width: var(--v); border-radius: 0 4px 4px 0; background: color-mix(in oklab, var(--color-base-content) 45%, transparent); }
+.article-prose .race .is-first i { background: var(--color-primary); }
+.article-prose .race b { font-family: var(--font-mono); font-weight: 500; text-align: right; }

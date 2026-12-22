@@ -18,9 +18,11 @@ const blog = defineCollection({
     translationKey: z.string(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    /** Rascunho quase pronto para publicar: ganha o selo "Revisado" e entra no filtro "Prontos" do `pnpm dev`. */
+    reviewed: z.boolean().default(false),
     /** Slug da empresa em src/data/projects.ts (cases): o artigo vira um case dela. Uma empresa pode ter vários. */
     case: z.string().optional(),
-    category: z.enum(['tutorial', 'dica', 'analise', 'ferramenta', 'opiniao']).optional(), // selo do post; cases usam `case`
+    category: z.enum(['tutorial', 'dica', 'analise', 'ferramenta', 'opiniao', 'politica', 'pessoal']).optional(), // selo do post; cases usam `case`
     /** Conteúdo que não vale mais como referência: `true` mostra o selo; um texto também vira o aviso no topo do artigo. */
     outdated: z.union([z.boolean(), z.string()]).optional(),
   }),

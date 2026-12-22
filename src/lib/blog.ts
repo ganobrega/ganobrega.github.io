@@ -50,6 +50,8 @@ export const CATEGORY_LABELS = {
   analise: { 'pt-br': 'Análise', en: 'Analysis', es: 'Análisis' },
   ferramenta: { 'pt-br': 'Ferramenta', en: 'Tool', es: 'Herramienta' },
   opiniao: { 'pt-br': 'Opinião', en: 'Opinion', es: 'Opinión' },
+  politica: { 'pt-br': 'Política', en: 'Politics', es: 'Política' },
+  pessoal: { 'pt-br': 'Pessoal', en: 'Personal', es: 'Personal' },
 } satisfies Record<string, Record<Locale, string>>;
 
 export function postCategory(post: CollectionEntry<'blog'>) {
@@ -66,5 +68,7 @@ export function postBadge(post: CollectionEntry<'blog'>, locale: Locale) {
 }
 
 export const DRAFT_LABEL = { 'pt-br': 'Rascunho', en: 'Draft', es: 'Borrador' } satisfies Record<Locale, string>;
+
+export const REVIEWED_LABEL = { 'pt-br': 'Revisado', en: 'Reviewed', es: 'Revisado' } satisfies Record<Locale, string>;
 
 export const OUTDATED_LABEL = { 'pt-br': 'Desatualizado', en: 'Outdated', es: 'Desactualizado' } satisfies Record<Locale, string>;
