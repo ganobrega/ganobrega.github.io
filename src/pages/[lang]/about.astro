@@ -11,9 +11,9 @@ export function getStaticPaths() { return locales.map((lang) => ({ params: { lan
 const locale = Astro.params.lang as Locale; const t = ui[locale]; const me = about[locale];
 const fmt = (ym: string) => monthYear(ym, locale);
 const labels = ({
-  'pt-br': { goals: 'meus objetivos', now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver case', resume: 'Currículo para impressão' },
-  en: { goals: 'my goals', now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view case study', resume: 'Printable resume' },
-  es: { goals: 'mis objetivos', now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', year: 'año', years: 'años', otherSkills: 'también uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver caso', resume: 'Currículum para imprimir' },
+  'pt-br': { goals: 'meus objetivos', now: 'o momento', experience: 'experiência', education: 'formação', certificates: 'certificações', skills: 'competências', year: 'ano', years: 'anos', otherSkills: 'também uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver experiência', resume: 'Currículo para impressão' },
+  en: { goals: 'my goals', now: 'present', experience: 'experience', education: 'education', certificates: 'certifications', skills: 'skills', year: 'year', years: 'years', otherSkills: 'I also use', languages: 'languages', countries: 'countries visited', onsite: 'on-site', viewCase: 'view experience', resume: 'Printable resume' },
+  es: { goals: 'mis objetivos', now: 'actualidad', experience: 'experiencia', education: 'formación', certificates: 'certificaciones', skills: 'habilidades', year: 'año', years: 'años', otherSkills: 'también uso', languages: 'idiomas', countries: 'países visitados', onsite: 'presencial', viewCase: 'ver experiencia', resume: 'Currículum para imprimir' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
 // Competências com os anos contados pelos empregos; as que não aparecem em nenhuma stack ficam sem barra.
 const skillRows = skillYears(me.jobs, me.skills);

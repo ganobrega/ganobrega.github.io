@@ -16,6 +16,18 @@
   $: categories = [...new Set(projects.map((project) => project.category))];
   $: visible = active === 'all' ? projects : projects.filter((project) => project.category === active);
   const monogram = (title: string) => title.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase();
+  // Desenho de cada projeto no topo do card: um ícone principal e outro de apoio, como nos cases
+  const art: Record<string, [string, string]> = {
+    hypermarkup: ['icon-[lucide--file-code]', 'icon-[lucide--pencil-line]'],
+    titlefx: ['icon-[lucide--type]', 'icon-[lucide--sparkles]'],
+    sizof: ['icon-[lucide--hard-drive]', 'icon-[lucide--square-terminal]'],
+    'parcel-optimizer-html-gtm': ['icon-[lucide--package]', 'icon-[lucide--tags]'],
+    vtexp: ['icon-[lucide--puzzle]', 'icon-[lucide--monitor-smartphone]'],
+    vtexy: ['icon-[lucide--layout-template]', 'icon-[lucide--zap]'],
+    'nextjs-mobile-first': ['icon-[lucide--smartphone]', 'icon-[lucide--server]'],
+    'vtex-store-linter': ['icon-[lucide--list-checks]', 'icon-[lucide--paintbrush]'],
+    site: ['icon-[lucide--globe]', 'icon-[lucide--languages]'],
+  };
 </script>
 
 <div>
@@ -33,10 +45,18 @@
         {#if project.isNew}
           <span class="new-ribbon pointer-events-none absolute top-4 -right-9 z-10 rotate-45 bg-accent px-10 py-1 font-mono text-[0.65rem] font-bold tracking-[0.2em] text-accent-content uppercase shadow-sm">{newLabel}</span>
         {/if}
-        <div class="monogram relative grid min-h-36 place-items-center overflow-hidden border-b border-base-content/80 bg-base-200" aria-hidden="true">
+        <div class="monogram relative grid min-h-40 place-items-center overflow-hidden border-b border-base-content/80 bg-base-200" aria-hidden="true">
           <span class="absolute top-3 left-4 font-mono text-xs text-base-content/50">{String(index + 1).padStart(2, '0')}</span>
           <span class="absolute top-3 right-4 font-mono text-xs text-base-content/50">{project.year}</span>
-          <span class="text-6xl font-extrabold tracking-[-0.08em] text-base-content/90 transition duration-300 group-hover:scale-110 group-hover:text-primary">{monogram(project.title)}</span>
+          {#if art[project.slug]}
+            {#if !project.isNew}<div class="art-dots absolute inset-0 opacity-25"></div>{/if}
+            <div class="relative">
+              <div class="grid size-20 place-items-center rounded-field border-2 border-base-content bg-base-100 text-base-content shadow-[4px_4px_0_0_var(--color-base-content)] transition duration-300 group-hover:-translate-y-0.5"><span class="{art[project.slug][0]} size-10"></span></div>
+              <div class="absolute -right-6 -bottom-4 grid size-11 place-items-center rounded-field border-2 border-base-content transition duration-300 group-hover:translate-x-0.5" class:bg-primary={!project.isNew} class:text-primary-content={!project.isNew} class:bg-base-100={project.isNew} class:text-primary={project.isNew}><span class="{art[project.slug][1]} size-5"></span></div>
+            </div>
+          {:else}
+            <span class="text-6xl font-extrabold tracking-[-0.08em] text-base-content/90 transition duration-300 group-hover:scale-110 group-hover:text-primary">{monogram(project.title)}</span>
+          {/if}
         </div>
         <div class="flex flex-1 flex-col gap-3 p-6">
           <div class="flex items-center justify-between gap-3">
@@ -65,6 +85,11 @@
 </div>
 
 <style>
+  .art-dots {
+    background-image: radial-gradient(var(--color-base-content) 1px, transparent 1px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 30%, transparent 75%);
+  }
   .is-new {
     --new-border: oklch(86% 0.17 92);
     border-color: var(--new-border);

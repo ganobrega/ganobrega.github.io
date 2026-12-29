@@ -1,0 +1,44 @@
+---
+/**
+ * Seção em cartão (`slab`) com cabeçalho: "01 / 06", ícone, título e, à direita, um baralho
+ * (o `stack` do DaisyUI) com até três ícones do que tem dentro. Usada em /likes e /stats.
+ * Um `id` terminado em "-heading" entra nos atalhos de seção (SectionNav).
+ */
+interface Props {
+  id: string;
+  index: number;
+  total: number;
+  title: string;
+  icon: string;
+  /** Ícones do baralho, o primeiro fica por cima. */
+  deck?: string[];
+  /** Texto curto ao lado da numeração, ex.: "últimos 7 dias". */
+  meta?: string;
+  link?: { href: string; label: string; icon?: string; rel?: string };
+  bodyClass?: string;
+  class?: string;
+}
+const { id, index, total, title, icon, deck = [], meta, link, bodyClass = 'p-6', class: className } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class:list={['slab overflow-hidden', className]} aria-labelledby={id}>
+  <header class="flex items-center justify-between gap-4 border-b border-base-content/80 bg-base-200 px-6 py-5">
+    <div class="min-w-0">
+      <p class="font-mono text-xs text-base-content/50">{pad(index)} / {pad(total)}{meta && <span> · {meta}</span>}</p>
+      <h2 id={id} class="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-[-0.04em]"><span class:list={[icon, 'size-5 shrink-0 text-primary']} aria-hidden="true"></span>{title}</h2>
+    </div>
+    <div class="flex shrink-0 items-center gap-3">
+      {link && <a class="btn btn-ghost btn-sm font-mono font-normal max-sm:btn-square" href={link.href} rel={link.rel ?? 'noopener'}>{link.icon && <span class:list={[link.icon, 'size-4']} aria-hidden="true"></span>}<span class="max-sm:sr-only">{link.label} ↗</span></a>}
+      {deck.length > 0 && (
+        <div class="stack w-11" aria-hidden="true">
+          {deck.slice(0, 3).map((d, j) => (
+            <span class:list={['grid size-11 place-items-center rounded-field border border-base-content/80', j === 0 ? 'bg-primary text-primary-content' : 'bg-base-100 text-base-content/60']}>
+              <span class:list={[d, 'size-5']}></span>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  </header>
+  <div class={bodyClass}><slot /></div>
+</section>

@@ -1,10 +1,12 @@
 ---
 import Breadcrumb from '../../../components/Breadcrumb.astro';
+import SlabSection from '../../../components/SlabSection.astro';
 import about from '../../../data/about';
-import { cases } from '../../../data/projects';
+import { cases, type CaseArea } from '../../../data/projects';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getPosts, postUrl, readingMinutes } from '../../../lib/blog';
 import { locales, localPath, type Locale, ui } from '../../../lib/i18n';
+import { techIcon } from '../../../lib/tech-icons';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) => cases[lang].map((c) => ({ params: { lang, slug: c.slug } })));
@@ -31,82 +33,139 @@ const posts = [...byKey.values()].sort((a, b) => b.data.publishedAt.valueOf() - 
 const dateFmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const l = ({
-  'pt-br': { experience: 'experiência', highlights: 'destaques', full: 'cases nesta empresa', role: 'cargo', period: 'período', company: 'empresa', stack: 'stack', meta: 'detalhes', minute: t.minute, ptOnly: '', prev: 'case anterior', next: 'próximo case', talk: 'Quer conversar sobre um projeto assim?' },
-  en: { experience: 'experience', highlights: 'highlights', full: 'case studies at this company', role: 'role', period: 'period', company: 'company', stack: 'stack', meta: 'details', minute: t.minute, ptOnly: 'in Portuguese', prev: 'previous case', next: 'next case', talk: 'Want to talk about a project like this?' },
-  es: { experience: 'experiencia', highlights: 'destacados', full: 'casos en esta empresa', role: 'cargo', period: 'período', company: 'empresa', stack: 'stack', meta: 'detalles', minute: t.minute, ptOnly: 'en portugués', prev: 'caso anterior', next: 'siguiente caso', talk: '¿Quieres conversar sobre un proyecto así?' },
-} satisfies Record<Locale, Record<string, string>>)[locale];
+  'pt-br': { experience: 'experiência', back: 'Voltar para experiências', did: 'O que fiz', stack: 'Stack', alsoUsed: 'também na vaga', posts: 'Artigos sobre este trabalho', role: 'cargo', place: 'local', area: 'área', company: 'empresa', minute: t.minute, ptOnly: '', prev: 'experiência anterior', next: 'próxima experiência', now: 'atual', year: ['ano', 'anos'], month: ['mês', 'meses'], and: 'e' },
+  en: { experience: 'experience', back: 'Back to experience', did: 'What I did', stack: 'Stack', alsoUsed: 'also in this role', posts: 'Articles about this work', role: 'role', place: 'location', area: 'area', company: 'company', minute: t.minute, ptOnly: 'in Portuguese', prev: 'previous experience', next: 'next experience', now: 'present', year: ['year', 'years'], month: ['month', 'months'], and: 'and' },
+  es: { experience: 'experiencia', back: 'Volver a experiencias', did: 'Lo que hice', stack: 'Stack', alsoUsed: 'también en el puesto', posts: 'Artículos sobre este trabajo', role: 'cargo', place: 'ubicación', area: 'área', company: 'empresa', minute: t.minute, ptOnly: 'en portugués', prev: 'experiencia anterior', next: 'siguiente experiencia', now: 'actualidad', year: ['año', 'años'], month: ['mes', 'meses'], and: 'y' },
+} satisfies Record<Locale, Record<string, string | string[]>>)[locale];
+
+const areaLabel: Record<CaseArea, string> = { frontend: 'Front-end', backend: 'Back-end', fullstack: 'Full stack' };
+const areaIcon: Record<CaseArea, string> = { frontend: 'icon-[lucide--app-window]', backend: 'icon-[lucide--server]', fullstack: 'icon-[lucide--layers]' };
+
+// Duração da vaga, pelos meses de início e fim (sem fim, até hoje).
+const duration = (() => {
+  if (!job) return undefined;
+  const month = (ym: string) => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
+  const now = new Date();
+  const total = Math.max(1, (job.end ? month(job.end) : now.getFullYear() * 12 + now.getMonth()) - month(job.start) + 1);
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  const part = (n: number, [one, many]: string[]) => `${n} ${n === 1 ? one : many}`;
+  return [years && part(years, l.year), months && part(months, l.month)].filter(Boolean).join(` ${l.and} `);
+})();
+
+// A stack do case vem primeiro; o resto do que a vaga usou fica em segundo plano.
+const extra = job ? job.stack.filter((s) => !c.stack.includes(s)) : [];
+const pad = (n: number) => String(n).padStart(2, '0');
+const tile = 'grid size-11 shrink-0 place-items-center rounded-field border border-base-content/80 bg-base-200 transition';
+
+const facts = [
+  job && { label: l.role, value: job.role, icon: 'icon-[lucide--id-card]' },
+  job && { label: l.place, value: job.note ? `${job.place} · ${job.note}` : job.place, icon: 'icon-[lucide--map-pin]' },
+  c.area && { label: l.area, value: areaLabel[c.area], icon: areaIcon[c.area] },
+].filter((f): f is { label: string; value: string; icon: string } => !!f);
 ---
 <BaseLayout title={`${c.client} · ${t.work}`} description={c.summary} trail={[{ name: t.about, path: localPath(locale, 'about') }]} noindex>
   <section class="relative overflow-hidden border-b border-base-300">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="page-shell relative py-16 sm:py-20">
+    <div class="page-shell relative py-14 sm:py-16">
+      <a class="btn btn-outline btn-sm mb-6 gap-2 bg-base-100 font-mono font-normal" href={`${localPath(locale, 'about')}#exp-heading`}><span class="icon-[lucide--arrow-left] size-4" aria-hidden="true"></span>{l.back}</a>
       <Breadcrumb items={[
         { label: t.about, href: localPath(locale, 'about') },
         { label: l.experience, href: `${localPath(locale, 'about')}#exp-heading` },
         { label: c.client },
       ]} />
-      <p class="mt-8 font-mono text-sm text-base-content/60">{c.period} · <a class="underline decoration-base-content/30 underline-offset-2 hover:text-primary" href={c.companyUrl} rel="noopener">{c.company}</a></p>
-      <h1 class="mt-3 text-6xl leading-[.9] font-extrabold tracking-[-0.06em] sm:text-8xl">{c.client}<span class="text-primary">.</span></h1>
-      <p class="mt-5 max-w-2xl text-xl leading-snug text-base-content/75">{c.summary}</p>
+      <p class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-sm text-base-content/60">
+        <span class="text-primary">{pad(index + 1)} / {pad(list.length)}</span>
+        <span aria-hidden="true">·</span>
+        <a class="underline decoration-base-content/30 underline-offset-2 hover:text-primary" href={c.companyUrl} rel="noopener">{c.company} ↗</a>
+      </p>
+      <h1 class="mt-4 max-w-4xl text-5xl leading-[.95] font-extrabold tracking-[-0.05em] sm:text-7xl">{c.title}<span class="text-primary">.</span></h1>
+      <p class="mt-6 max-w-2xl text-xl leading-snug text-base-content/75">{c.summary}</p>
+
+      <ul class="slab mt-12 grid max-w-5xl gap-px overflow-hidden bg-base-content/80 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,1fr)]">
+        <li class="flex flex-col justify-between gap-6 bg-primary p-6 text-primary-content sm:col-span-2 lg:col-span-1">
+          <div class="flex items-start justify-between gap-4">
+            <p class="font-mono text-xs tracking-[0.12em] uppercase opacity-80">{c.client}</p>
+            <div class="stack w-10" aria-hidden="true">
+              {['icon-[lucide--calendar]', 'icon-[lucide--briefcase-business]'].map((icon, j) => (
+                <span class:list={['grid size-10 place-items-center rounded-field border border-primary-content/80', j === 0 ? 'bg-primary-content text-primary' : 'bg-primary']}><span class:list={[icon, 'size-5']}></span></span>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p class="text-4xl leading-none font-extrabold tracking-[-0.04em]">{c.period}</p>
+            {duration && <p class="mt-2 font-mono text-xs opacity-80">{duration}</p>}
+          </div>
+        </li>
+        {facts.map((f) => (
+          <li class="flex flex-col justify-between gap-6 bg-base-100 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-mono text-xs tracking-[0.12em] text-base-content/55 uppercase">{f.label}</p>
+              <span class="grid size-9 shrink-0 place-items-center rounded-field border border-base-content/80 bg-base-200" aria-hidden="true"><span class:list={[f.icon, 'size-4']}></span></span>
+            </div>
+            <p class="text-lg leading-snug font-bold">{f.value}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <section class="page-section page-shell grid gap-12 lg:grid-cols-[1fr_18rem]">
-    <div class="min-w-0 space-y-14">
-      <div>
-        <h2 class="kicker mb-5 text-sm"><span class="kicker-index">01</span> // {l.highlights}</h2>
-        <ul class="grid gap-3 sm:grid-cols-2">
-          {c.highlights.map((h) => <li class="slab flex gap-3 p-4"><span class="font-mono text-primary" aria-hidden="true">→</span>{h}</li>)}
+  <div class="page-shell space-y-10 py-14 lg:py-16">
+    <div class="grid items-start gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <SlabSection id="did-heading" index={1} total={posts.length > 0 ? 3 : 2} title={l.did} icon="icon-[lucide--list-checks]" deck={['icon-[lucide--list-checks]', 'icon-[lucide--hammer]']}>
+        <ol>
+          {c.highlights.map((h, i) => (
+            <li class="flex items-start gap-4 border-b border-base-content/15 py-4 first:pt-0 last:border-b-0 last:pb-0">
+              <span class:list={[tile, 'font-mono text-sm font-bold text-primary']} aria-hidden="true">{pad(i + 1)}</span>
+              <p class="pt-2.5 text-lg leading-snug font-semibold">{h}</p>
+            </li>
+          ))}
+        </ol>
+      </SlabSection>
+
+      <SlabSection id="stack-heading" index={2} total={posts.length > 0 ? 3 : 2} title={l.stack} icon="icon-[lucide--layers]" deck={c.stack.slice(0, 3).map(techIcon)}>
+        <ul class="grid grid-cols-2 gap-2">
+          {c.stack.map((s) => (
+            <li class="flex items-center gap-2.5 rounded-field border border-base-content/20 bg-base-200/50 px-3 py-2.5 font-mono text-sm">
+              <span class:list={[techIcon(s), 'size-4 shrink-0 text-primary']} aria-hidden="true"></span><span class="truncate">{s}</span>
+            </li>
+          ))}
         </ul>
-      </div>
-
-      {posts.length > 0 && (
-        <div>
-          <h2 class="kicker mb-5 text-sm"><span class="kicker-index">02</span> // {l.full} <span class="text-base-content/40">({posts.length})</span></h2>
-          <ul class="border-t border-base-content/80">
-            {posts.map((p) => (
-              <li class="border-b border-base-content/15">
-                <a class="group grid gap-2 py-6 sm:grid-cols-[8rem_1fr] sm:gap-6" href={postUrl(p)}>
-                  <span class="font-mono text-sm text-base-content/55">{dateFmt.format(p.data.publishedAt)}</span>
-                  <span>
-                    <span class="badge badge-primary badge-sm mb-2 font-mono uppercase">Case</span>
-                    <span class="block text-xl leading-tight font-bold group-hover:text-primary">{p.data.title}</span>
-                    <span class="mt-2 block text-base-content/70">{p.data.description}</span>
-                    <span class="mt-3 flex flex-wrap items-center gap-x-3 font-mono text-xs text-base-content/55">
-                      <span class="inline-flex items-center gap-1"><span class="icon-[lucide--clock] size-3.5" aria-hidden="true"></span>{readingMinutes(p.body)} {l.minute}</span>
-                      {p.data.locale !== locale && l.ptOnly && <span class="inline-flex items-center gap-1"><span class="icon-[circle-flags--br] size-3.5" aria-hidden="true"></span>{l.ptOnly}</span>}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {extra.length > 0 && (
+          <>
+            <h3 class="divider divider-start mt-6 mb-3 font-mono text-xs tracking-[0.18em] text-base-content/60 uppercase">{l.alsoUsed}</h3>
+            <ul class="flex flex-wrap gap-1.5">{extra.map((s) => <li class="badge badge-outline badge-sm font-mono">{s}</li>)}</ul>
+          </>
+        )}
+      </SlabSection>
     </div>
 
-    <aside class="lg:sticky lg:top-24 lg:self-start">
-      <dl class="slab space-y-4 p-5 font-mono text-sm">
-        <p class="kicker">{l.meta}</p>
-        {job && <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.role}</dt><dd class="font-semibold">{job.role}</dd></div>}
-        <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.period}</dt><dd>{c.period}</dd></div>
-        <div><dt class="text-base-content/50"><span class="text-primary">$</span> {l.company}</dt><dd><a class="hover:text-primary" href={c.companyUrl} rel="noopener">{c.company} ↗</a>{job?.note && <span class="block text-xs text-base-content/50">({job.note})</span>}</dd></div>
-        <div>
-          <dt class="mb-2 text-base-content/50"><span class="text-primary">$</span> {l.stack}</dt>
-          <dd><ul class="flex flex-wrap gap-1.5">{c.stack.map((s) => <li class="badge badge-outline badge-sm font-mono">{s}</li>)}</ul></dd>
-        </div>
-      </dl>
-    </aside>
-  </section>
+    {posts.length > 0 && (
+      <SlabSection id="posts-heading" index={3} total={3} title={l.posts} icon="icon-[lucide--notebook-pen]" deck={['icon-[lucide--notebook-pen]', 'icon-[lucide--file-text]']} bodyClass="px-6 py-2">
+        <ul>
+          {posts.map((p) => (
+            <li class="group relative flex items-start gap-4 border-b border-base-content/15 py-5 last:border-b-0">
+              <span class:list={[tile, 'group-hover:border-primary group-hover:bg-primary']} aria-hidden="true"><span class="icon-[lucide--file-text] size-5 text-primary group-hover:text-primary-content"></span></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-mono text-xs text-base-content/55">{dateFmt.format(p.data.publishedAt)} · {readingMinutes(p.body)} {l.minute}{p.data.locale !== locale && l.ptOnly && <span class="ml-2 inline-flex items-center gap-1 align-[-2px]"><span class="icon-[circle-flags--br] size-3.5" aria-hidden="true"></span>{l.ptOnly}</span>}</p>
+                <h3 class="mt-1 text-xl leading-tight font-extrabold tracking-[-0.03em] transition group-hover:text-primary"><a class="after:absolute after:inset-0" href={postUrl(p)}>{p.data.title}</a></h3>
+                <p class="mt-1.5 text-sm text-base-content/70">{p.data.description}</p>
+              </div>
+              <span class="font-mono text-lg leading-none text-base-content/50 transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">→</span>
+            </li>
+          ))}
+        </ul>
+      </SlabSection>
+    )}
 
-  <nav class="page-shell grid gap-4 pb-20 sm:grid-cols-2" aria-label={t.work}>
-    <a class="slab slab-hover block p-5" href={localPath(locale, `xp/${prev.slug}`)}>
-      <span class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/50">← {l.prev}</span>
-      <span class="mt-1 block text-xl font-bold">{prev.client}</span>
-    </a>
-    <a class="slab slab-hover block p-5 text-right" href={localPath(locale, `xp/${next.slug}`)}>
-      <span class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/50">{l.next} →</span>
-      <span class="mt-1 block text-xl font-bold">{next.client}</span>
-    </a>
-  </nav>
+    <nav class="grid gap-4 pt-6 sm:grid-cols-2" aria-label={l.experience}>
+      {[{ c: prev, label: `← ${l.prev}`, end: false }, { c: next, label: `${l.next} →`, end: true }].map(({ c: o, label, end }) => (
+        <a class:list={['slab slab-hover group flex flex-col gap-1 p-5', end && 'sm:text-right']} href={localPath(locale, `xp/${o.slug}`)}>
+          <span class="font-mono text-xs tracking-[0.12em] text-base-content/50 uppercase">{label}</span>
+          <span class="mt-1 text-xl leading-tight font-extrabold tracking-[-0.03em] group-hover:text-primary">{o.title}</span>
+          <span class="font-mono text-xs text-base-content/55">{o.client} · {o.period}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
 </BaseLayout>

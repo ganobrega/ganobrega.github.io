@@ -1,0 +1,27 @@
+---
+import type { Like } from '../data/likes';
+/** `nested`: o item está dentro de uma seção com título (ex.: um gênero de música), então o nome desce um nível de título. */
+interface Props { item: Like; nested?: boolean }
+const { item, nested } = Astro.props;
+const Heading = nested ? 'h4' : 'h3';
+const icons = item.icon ? [item.icon].flat() : [];
+---
+<li class:list={['relative flex items-start gap-4 border-b border-base-content/15 py-4 last:border-b-0', item.url && 'group']}>
+  {icons.length > 0 && (
+    <span class="flex shrink-0 -space-x-2" aria-hidden="true">
+      {icons.map((icon) => (
+        <span class="grid size-11 place-items-center rounded-field border border-base-content/80 bg-base-200 transition group-hover:border-primary group-hover:bg-primary group-hover:text-primary-content">
+          <span class:list={[icon, 'size-6', !icon.includes('circle-flags') && 'text-primary group-hover:text-primary-content']}></span>
+        </span>
+      ))}
+    </span>
+  )}
+  <div class="min-w-0 flex-1">
+    <Heading class="flex items-center gap-2 text-xl leading-tight font-extrabold tracking-[-0.03em] transition group-hover:text-primary">
+      {item.url ? <a class="after:absolute after:inset-0" href={item.url} rel="noopener">{item.name}</a> : item.name}
+      {item.flag && <span class:list={[item.flag, 'size-4 shrink-0']} aria-hidden="true"></span>}
+    </Heading>
+    {item.text && <p class="mt-1 text-sm text-base-content/70">{item.text}</p>}
+  </div>
+  {item.url && <span class="font-mono text-lg leading-none text-base-content/50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden="true">↗</span>}
+</li>

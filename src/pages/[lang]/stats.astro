@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SlabSection from '../../components/SlabSection.astro';
 import { locales, type Locale } from '../../lib/i18n';
 import { company, companyProjects } from '../../data/company-projects';
 import projects from '../../data/projects';
@@ -25,11 +26,10 @@ const ossOngoing = ONGOING_OSS.map((slug) => projects[locale].find((p) => p.slug
 const ongoingCount = companyProjects.length + ossOngoing.length;
 const g = s.github;
 const tiles = g ? [
-  { value: nf.format(ongoingCount), label: l.ongoing, accent: true },
-  { value: nf.format(g.repos), label: l.repos },
-  { value: `★ ${nf.format(g.stars)}`, label: l.stars },
-  { value: nf.format(g.forks), label: l.forks },
-  { value: nf.format(g.followers), label: l.followers },
+  { value: nf.format(g.repos), label: l.repos, icon: 'icon-[lucide--folder-git-2]', href: 'https://github.com/ganobrega?tab=repositories' },
+  { value: nf.format(g.stars), label: l.stars, icon: 'icon-[lucide--star]' },
+  { value: nf.format(g.forks), label: l.forks, icon: 'icon-[lucide--git-fork]' },
+  { value: nf.format(g.followers), label: l.followers, icon: 'icon-[lucide--users]', href: 'https://github.com/ganobrega?tab=followers' },
 ] : [];
 const cardAlt = { stats: l.cardStats, streak: l.cardStreak, langs: l.cardLangs };
 const maxLang = g?.languages[0]?.count ?? 1;
@@ -40,7 +40,13 @@ const monthLabels = (weeks: ContributionYear['weeks']) => weeks.map((week, i) =>
   const first = week[0].date;
   return first.slice(0, 7) === weeks[i - 1]?.[0].date.slice(0, 7) ? '' : monthFmt.format(new Date(`${first}T12:00:00Z`)).replace('.', '');
 });
-const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0'); })();
+const sectionNo = (() => { let n = 0; return () => ++n; })();
+const sectionTotal = s.npm ? 4 : 3;
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+// Peças repetidas nas listas: o quadrado do ícone, a seta de link e o subtítulo com linha.
+const tile = 'grid size-11 shrink-0 place-items-center rounded-field border border-base-content/80 bg-base-200 transition group-hover:border-primary group-hover:bg-primary';
+const arrow = 'font-mono text-lg leading-none text-base-content/50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary';
+const subhead = 'divider divider-start mt-10 mb-1 font-mono text-xs tracking-[0.18em] text-base-content/60 uppercase';
 ---
 <BaseLayout title={l.title} description={l.lead}>
   <section class="relative overflow-hidden border-b border-base-300">
@@ -50,58 +56,84 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
       <h1 class="text-6xl leading-[.9] font-extrabold tracking-[-0.06em] sm:text-8xl">{l.title}<span class="text-primary">.</span></h1>
       <p class="mt-8 max-w-2xl text-xl leading-snug text-base-content/75 sm:text-2xl">{l.lead}</p>
       {tiles.length > 0 && (
-        <dl class="mt-12 grid max-w-5xl grid-cols-2 border-t border-l border-base-content/80 sm:grid-cols-5">
-          {tiles.map((t) => (
-            <div class="border-r border-b border-base-content/80 bg-base-100/70 p-5">
-              <dt class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{t.label}</dt>
-              <dd class:list={['mt-2 text-4xl font-extrabold tracking-tight', t.accent && 'text-primary']}>{t.value}</dd>
+        <ul class="slab mt-12 grid max-w-5xl grid-cols-2 gap-px overflow-hidden bg-base-content/80 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+          <!-- Em andamento vem em destaque e leva à seção dele -->
+          <li class="group relative col-span-2 flex flex-col justify-between gap-6 bg-primary p-6 text-primary-content lg:col-span-1">
+            <div class="flex items-start justify-between gap-4">
+              <p class="font-mono text-xs tracking-[0.12em] uppercase opacity-80"><a class="after:absolute after:inset-0" href="#ongoing-heading">{l.ongoing}</a></p>
+              <div class="stack w-10" aria-hidden="true">
+                {['icon-[lucide--briefcase-business]', 'icon-[lucide--flask-conical]'].map((icon, j) => (
+                  <span class:list={['grid size-10 place-items-center rounded-field border border-primary-content/80', j === 0 ? 'bg-primary-content text-primary' : 'bg-primary']}><span class:list={[icon, 'size-5']}></span></span>
+                ))}
+              </div>
             </div>
+            <div>
+              <p class="text-6xl leading-none font-extrabold tracking-[-0.05em]">{nf.format(ongoingCount)}</p>
+              <p class="mt-2 font-mono text-xs opacity-80">{companyProjects.length} {l.companyHead} · {ossOngoing.length} {l.ossHead} <span class="inline-block transition group-hover:translate-y-0.5" aria-hidden="true">↓</span></p>
+            </div>
+          </li>
+          {tiles.map((t) => (
+            <li class:list={['group relative flex flex-col justify-between gap-6 bg-base-100 p-5', t.href && 'transition hover:bg-base-200']}>
+              <div class="flex items-start justify-between gap-3">
+                <p class="font-mono text-xs tracking-[0.12em] text-base-content/55 uppercase">{t.href ? <a class="after:absolute after:inset-0" href={t.href} rel="me noopener">{t.label}</a> : t.label}</p>
+                <span class="grid size-9 shrink-0 place-items-center rounded-field border border-base-content/80 bg-base-200 transition group-hover:border-primary group-hover:bg-primary group-hover:text-primary-content" aria-hidden="true"><span class:list={[t.icon, 'size-4']}></span></span>
+              </div>
+              <div>
+                <p class="text-5xl leading-none font-extrabold tracking-[-0.05em] transition group-hover:text-primary">{t.value}</p>
+                <p class="mt-2 font-mono text-xs text-base-content/50">GitHub{t.href && <span aria-hidden="true"> ↗</span>}</p>
+              </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       )}
     </div>
   </section>
 
-  <div class="page-shell space-y-20 py-20">
+  <div class="page-shell space-y-12 py-16 lg:py-20">
     <!-- Em andamento -->
-    <section aria-labelledby="ongoing-heading">
-      <h2 id="ongoing-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // {l.ongoing} <span class="text-base-content/40">({ongoingCount})</span></h2>
-      <p class="mt-3 mb-8 max-w-2xl text-base-content/65">{l.ongoingLead}</p>
-      <div class="grid gap-10 lg:grid-cols-2">
+    <SlabSection id="ongoing-heading" index={sectionNo()} total={sectionTotal} title={cap(l.ongoing)} icon="icon-[lucide--hammer]" deck={['icon-[lucide--briefcase-business]', 'icon-[lucide--flask-conical]']}>
+      <p class="max-w-2xl text-base-content/70">{l.ongoingLead}</p>
+      <div class="mt-2 grid gap-x-10 lg:grid-cols-2">
         <div>
-          <p class="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55"><span class="icon-[lucide--briefcase-business] size-4" aria-hidden="true"></span><a class="link link-hover" href={company.url} rel="noopener">{l.companyHead} ↗</a></p>
-          <ul class="grid gap-4 sm:grid-cols-2">
+          <h3 class="divider divider-start mt-5 mb-1 font-mono text-xs tracking-[0.18em] text-base-content/60 uppercase"><a class="link-hover" href={company.url} rel="noopener">{l.companyHead} ↗</a></h3>
+          <ul>
             {companyProjects.map((p) => (
-              <li class="slab flex flex-col gap-2 p-5">
-                <p class="text-xl font-bold">{p.url ? <a class="hover:text-primary" href={p.url} rel="noopener">{p.name} ↗</a> : p.name}</p>
-                <p class="font-mono text-xs text-base-content/55">{p.tagline[locale]}</p>
-                <p class="text-sm text-base-content/70">{p.description[locale]}</p>
+              <li class:list={['relative flex items-start gap-4 border-b border-base-content/15 py-4 last:border-b-0', p.url && 'group']}>
+                <span class={tile} aria-hidden="true"><span class="icon-[lucide--briefcase-business] size-6 text-primary group-hover:text-primary-content"></span></span>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-xl leading-tight font-extrabold tracking-[-0.03em] transition group-hover:text-primary">{p.url ? <a class="after:absolute after:inset-0" href={p.url} rel="noopener">{p.name}</a> : p.name}</h4>
+                  <p class="mt-1 font-mono text-xs text-base-content/55">{p.tagline[locale]}</p>
+                  <p class="mt-2 text-sm text-base-content/70">{p.description[locale]}</p>
+                </div>
+                {p.url && <span class={arrow} aria-hidden="true">↗</span>}
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <p class="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55"><span class="icon-[lucide--flask-conical] size-4" aria-hidden="true"></span>{l.ossHead}</p>
-          <ul class="border-t border-base-content/80">
+          <h3 class="divider divider-start mt-5 mb-1 font-mono text-xs tracking-[0.18em] text-base-content/60 uppercase">{l.ossHead}</h3>
+          <ul>
             {ossOngoing.map((p) => (
-              <li class="border-b border-base-content/15"><a class="group flex items-baseline justify-between gap-4 py-3" href={localPath(locale, `portfolio/${p.slug}`)}><span class="font-bold group-hover:text-primary">{p.title}</span><span class="font-mono text-xs text-base-content/50">{p.tags.slice(0, 2).join(' · ')}</span></a></li>
+              <li class="group relative flex items-start gap-4 border-b border-base-content/15 py-4 last:border-b-0">
+                <span class={tile} aria-hidden="true"><span class="icon-[lucide--flask-conical] size-6 text-primary group-hover:text-primary-content"></span></span>
+                <div class="min-w-0 flex-1">
+                  <h4 class="text-xl leading-tight font-extrabold tracking-[-0.03em] transition group-hover:text-primary"><a class="after:absolute after:inset-0" href={localPath(locale, `portfolio/${p.slug}`)}>{p.title}</a></h4>
+                  <p class="mt-1 font-mono text-xs text-base-content/55">{p.tags.slice(0, 2).join(' · ')}</p>
+                </div>
+                <span class={arrow} aria-hidden="true">→</span>
+              </li>
             ))}
           </ul>
         </div>
       </div>
-    </section>
+    </SlabSection>
 
     <!-- GitHub -->
-    <section aria-labelledby="gh-heading">
-      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h2 id="gh-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // github</h2>
-        <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://github.com/ganobrega" rel="me noopener"><span class="icon-[simple-icons--github] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
-      </div>
-
+    <SlabSection id="gh-heading" index={sectionNo()} total={sectionTotal} title="GitHub" icon="icon-[simple-icons--github]" meta={g ? `${l.since} ${g.since}` : undefined} deck={['icon-[simple-icons--github]', 'icon-[lucide--star]', 'icon-[lucide--git-fork]']} link={{ href: 'https://github.com/ganobrega', label: l.profile, icon: 'icon-[simple-icons--github]', rel: 'me noopener' }}>
       {!g && !s.contributions && <p class="text-base-content/60">{l.unavailable}</p>}
 
       {s.contributions && (
-        <div class="slab mb-10 p-5 sm:p-6">
+        <div>
           <p class="mb-5 flex flex-wrap items-baseline gap-x-3"><span class="text-4xl font-extrabold tracking-tight">{nf.format(s.contributions.total)}</span><span class="font-mono text-sm text-base-content/60">{l.contrib} {s.contributions.since}</span></p>
           <div class="mb-6 flex flex-wrap gap-1.5" role="group" aria-label={l.years}>
             {s.contributions.years.map((y, i) => (
@@ -129,7 +161,7 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
       )}
 
       {cards.length > 0 && (
-        <ul class="mb-10 flex flex-wrap items-start gap-4">
+        <ul class="mt-8 flex flex-wrap items-start gap-4">
           {cards.map((c) => (
             <li>
               <img class="card-papel h-auto max-w-full" src={c.papel} alt={cardAlt[c.id]} />
@@ -140,28 +172,35 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
       )}
 
       {s.achievements && (
-        <div class="mb-12">
-          <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.achievements}</p>
-          <ul class="flex flex-wrap gap-x-4 gap-y-6">
-            {s.achievements.map((a) => (
-              <li class="w-28">
-                <a class="group flex flex-col items-center gap-2 text-center" href={`https://github.com/ganobrega?achievement=${a.slug}&tab=achievements`} rel="noopener">
-                  <span class="relative">
-                    <img class="size-20 transition group-hover:scale-105" src={a.image} alt="" width="80" height="80" loading="lazy" />
-                    {a.tier && <span class="badge badge-primary badge-sm absolute -right-1 bottom-0 font-mono">{a.tier}</span>}
-                  </span>
-                  <span class="font-mono text-xs leading-tight group-hover:text-primary">{a.name}</span>
-                </a>
-              </li>
-            ))}
+        <>
+          <h3 class={subhead}>{l.achievements}</h3>
+          <ul class="flex flex-wrap gap-x-4 gap-y-6 pt-3">
+            {s.achievements.map((a) => {
+              // Conquista com nível (x2, x3…): as cópias empilhadas, uma por nível, até três.
+              const copies = Math.min(Number(a.tier?.slice(1)) || 1, 3);
+              return (
+                <li class="w-28">
+                  <a class="group flex flex-col items-center gap-2 text-center" href={`https://github.com/ganobrega?achievement=${a.slug}&tab=achievements`} rel="noopener">
+                    <span class="relative">
+                      <span class:list={['transition group-hover:scale-105', copies > 1 ? 'stack size-20' : 'block']}>
+                        {Array.from({ length: copies }, (_, k) => <img class:list={['size-20', k > 0 && 'opacity-60']} src={a.image} alt="" width="80" height="80" loading="lazy" />)}
+                      </span>
+                      {a.tier && <span class="badge badge-primary badge-sm absolute -right-1 bottom-0 z-10 font-mono">{a.tier}</span>}
+                    </span>
+                    <span class="font-mono text-xs leading-tight group-hover:text-primary">{a.name}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-        </div>
+        </>
       )}
 
       {g && (
-        <div class="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div class="grid gap-x-10 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.languages} <span class="normal-case tracking-normal text-base-content/40">· {l.languagesNote}</span></p>
+            <h3 class={subhead}>{l.languages}</h3>
+            <p class="mb-4 font-mono text-xs text-base-content/45">{l.languagesNote}</p>
             <ul class="space-y-3">
               {g.languages.map((lang) => (
                 <li>
@@ -170,15 +209,14 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
                 </li>
               ))}
             </ul>
-            <p class="mt-6 font-mono text-xs text-base-content/50">{l.since} {g.since}</p>
           </div>
           <div>
-            <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{l.top}</p>
-            <ul class="grid gap-3 sm:grid-cols-2">
+            <h3 class={subhead}>{l.top}</h3>
+            <ul class="grid gap-3 pt-3 sm:grid-cols-2">
               {g.top.map((repo) => (
                 <li>
-                  <a class="slab slab-hover flex h-full flex-col gap-1.5 p-4" href={repo.url} rel="noopener">
-                    <span class="flex items-center justify-between gap-2 font-bold"><span class="truncate">{repo.name}</span><span class="flex shrink-0 items-center gap-1 font-mono text-xs font-normal text-base-content/60"><span class="icon-[lucide--star] size-3.5" aria-hidden="true"></span>{repo.stars}</span></span>
+                  <a class="group flex h-full flex-col gap-1.5 rounded-box border border-base-content/20 bg-base-200/50 p-4 transition hover:border-primary hover:bg-base-200" href={repo.url} rel="noopener">
+                    <span class="flex items-center justify-between gap-2 font-bold group-hover:text-primary"><span class="truncate">{repo.name}</span><span class="flex shrink-0 items-center gap-1 font-mono text-xs font-normal text-base-content/60"><span class="icon-[lucide--star] size-3.5" aria-hidden="true"></span>{repo.stars}</span></span>
                     {repo.description && <span class="line-clamp-2 text-sm text-base-content/65">{repo.description}</span>}
                     {repo.language && <span class="badge badge-outline badge-sm mt-auto font-mono">{repo.language}</span>}
                   </a>
@@ -188,24 +226,20 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
           </div>
         </div>
       )}
-    </section>
+    </SlabSection>
 
     <!-- WakaTime -->
-    <section aria-labelledby="waka-heading">
-      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h2 id="waka-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // wakatime · {l.waka} <span class="normal-case tracking-normal text-base-content/40">({l.wakaRange})</span></h2>
-        <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://wakatime.com/@ganobrega" rel="me noopener"><span class="icon-[simple-icons--wakatime] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
-      </div>
+    <SlabSection id="waka-heading" index={sectionNo()} total={sectionTotal} title={cap(l.waka)} icon="icon-[simple-icons--wakatime]" meta={`wakatime · ${l.wakaRange}`} deck={['icon-[simple-icons--wakatime]', 'icon-[lucide--clock]', 'icon-[lucide--keyboard]']} link={{ href: 'https://wakatime.com/@ganobrega', label: l.profile, icon: 'icon-[simple-icons--wakatime]', rel: 'me noopener' }}>
       {s.wakatime ? (
         <div class="grid gap-8 md:grid-cols-[14rem_1fr]">
-          <dl class="slab space-y-4 self-start p-5 font-mono text-sm">
-            <div><dt class="text-base-content/50">{l.wakaTotal}</dt><dd class="text-2xl font-extrabold">{s.wakatime.total}</dd></div>
-            <div><dt class="text-base-content/50">{l.wakaAvg}</dt><dd class="text-lg font-bold">{s.wakatime.average}</dd></div>
+          <dl class="stats stats-vertical self-start rounded-box border border-base-content/20 bg-base-200/50">
+            <div class="stat"><dt class="stat-title font-mono">{l.wakaTotal}</dt><dd class="stat-value text-2xl">{s.wakatime.total}</dd></div>
+            <div class="stat"><dt class="stat-title font-mono">{l.wakaAvg}</dt><dd class="stat-value text-lg">{s.wakatime.average}</dd></div>
           </dl>
           <div class="grid gap-8 sm:grid-cols-3">
             {[[l.wakaLangs, s.wakatime.languages], [l.wakaEditors, s.wakatime.editors], [l.wakaOs, s.wakatime.systems]].map(([label, items]) => (
               <div>
-                <p class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{label as string}</p>
+                <h3 class="mb-4 font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{label as string}</h3>
                 <ul class="space-y-3">
                   {(items as { name: string; percent: number; text: string }[]).map((it) => (
                     <li>
@@ -219,19 +253,15 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
           </div>
         </div>
       ) : (
-        <p class="flex items-center gap-2 font-mono text-sm text-base-content/60"><span class="icon-[lucide--moon-star] size-4 text-primary" aria-hidden="true"></span>{l.wakaEmpty}</p>
+        <p class="flex items-center gap-3 font-mono text-sm text-base-content/60"><span class={tile} aria-hidden="true"><span class="icon-[lucide--moon-star] size-5 text-primary"></span></span>{l.wakaEmpty}</p>
       )}
-    </section>
+    </SlabSection>
 
     <!-- npm -->
     {s.npm && (
-      <section aria-labelledby="npm-heading">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="npm-heading" class="kicker text-sm"><span class="kicker-index">{sectionNo()}</span> // npm · {l.npm} <span class="normal-case tracking-normal text-base-content/40">({l.npmRange})</span></h2>
-          <a class="btn btn-ghost btn-sm font-mono font-normal" href="https://www.npmjs.com/~ganobrega" rel="me noopener"><span class="icon-[simple-icons--npm] size-4" aria-hidden="true"></span>{l.profile} ↗</a>
-        </div>
+      <SlabSection id="npm-heading" index={sectionNo()} total={sectionTotal} title={cap(l.npm)} icon="icon-[simple-icons--npm]" meta={l.npmRange} deck={['icon-[simple-icons--npm]', 'icon-[lucide--package]', 'icon-[lucide--download]']} link={{ href: 'https://www.npmjs.com/~ganobrega', label: l.profile, icon: 'icon-[simple-icons--npm]', rel: 'me noopener' }}>
         <div class="grid gap-8 md:grid-cols-[14rem_1fr]">
-          <div class="slab self-start p-5"><p class="text-4xl font-extrabold tracking-tight">{nf.format(s.npm.total)}</p><p class="mt-1 font-mono text-sm text-base-content/60">{l.npmTotal}</p></div>
+          <div class="self-start rounded-box border border-base-content/20 bg-base-200/50 p-5"><p class="text-4xl font-extrabold tracking-tight">{nf.format(s.npm.total)}</p><p class="mt-1 font-mono text-sm text-base-content/60">{l.npmTotal}</p></div>
           <ul class="space-y-3">
             {s.npm.packages.map((p) => (
               <li>
@@ -241,7 +271,7 @@ const sectionNo = (() => { let n = 0; return () => String(++n).padStart(2, '0');
             ))}
           </ul>
         </div>
-      </section>
+      </SlabSection>
     )}
 
     <p class="font-mono text-xs text-base-content/45">{l.updated} {df.format(new Date(s.at))}</p>

@@ -9,20 +9,44 @@ import { phone } from '../../lib/contact';
 import { locales, localPath, type Locale, ui } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 const locale = Astro.params.lang as Locale; const t = ui[locale];
-const work = cases[locale].filter((c) => c.kind !== 'other');
-const more = cases[locale].filter((c) => c.kind === 'other');
+// Portais ganham uma seção própria, abaixo de e-commerce; o mais recente vem primeiro
+const portalSlugs = ['stefanini', 'ig', 'escola-direta', 'fecap'];
+const hasOwnSection = (slug: string) => portalSlugs.includes(slug);
+// Web-to-Mobile está em "outras" nos dados, mas aparece com os cases de e-commerce
+const ecommerceExtras = ['viewit'];
+const isEcommerce = (c: { slug: string; kind?: string }) => (c.kind !== 'other' || ecommerceExtras.includes(c.slug)) && !hasOwnSection(c.slug);
+const work = cases[locale].filter(isEcommerce);
+const pick = (slugs: string[]) => slugs.flatMap((slug) => cases[locale].filter((c) => c.slug === slug));
+const portals = pick(portalSlugs);
+const more = cases[locale].filter((c) => c.kind === 'other' && !hasOwnSection(c.slug) && !isEcommerce(c));
 const oss = projects[locale];
 const stars = oss.reduce((sum, p) => sum + (p.stars ?? 0), 0);
 const l = ({
-  'pt-br': { lead: 'Uma seleção do que construí: e-commerce de grande escala para grandes varejistas e atacadistas nos setores de Grocery, Beauty, Fashion e Healthcare, além de ferramentas open-source para quem desenvolve.', cases: 'cases', oss: 'open source', years: 'anos de mercado', brands: 'grandes marcas', repos: 'projetos abertos', stars: 'estrelas no GitHub', at: 'via', more: 'Ver tudo no GitHub', talk: 'Quer conversar sobre um projeto?', about: 'Conheça minha trajetória', readCase: 'Ler o case', scale: 'em escala', moreCases: 'Outras experiências', moreLead: 'Governo, agência, educação e o primeiro estágio.', side: 'negócios', sideTitle: 'Negócios', sideLead: 'Produtos que estou construindo na Nobrega.Tech, minha empresa.', inDev: 'em desenvolvimento' },
-  en: { lead: 'A selection of what I have built: large-scale e-commerce for major retailers and wholesalers in grocery, beauty, fashion, and healthcare, plus open-source tools for developers.', cases: 'case studies', oss: 'open source', years: 'years in the industry', brands: 'major brands', repos: 'open projects', stars: 'GitHub stars', at: 'at', more: 'See everything on GitHub', talk: 'Want to talk about a project?', about: 'See my journey', readCase: 'Read the case study', scale: 'at scale', moreCases: 'Other experiences', moreLead: 'Government, agency, education, and my first internship.', side: 'business', sideTitle: 'Business', sideLead: 'Products I am building at Nobrega.Tech, my company.', inDev: 'in development' },
-  es: { lead: 'Una selección de lo que construí: e-commerce a gran escala para grandes minoristas y mayoristas en los sectores de Grocery, Beauty, Fashion y Healthcare, además de herramientas open source para quienes desarrollan.', cases: 'casos', oss: 'open source', years: 'años en el mercado', brands: 'grandes marcas', repos: 'proyectos abiertos', stars: 'estrellas en GitHub', at: 'vía', more: 'Ver todo en GitHub', talk: '¿Quieres conversar sobre un proyecto?', about: 'Conoce mi trayectoria', readCase: 'Leer el caso', scale: 'a gran escala', moreCases: 'Otras experiencias', moreLead: 'Gobierno, agencia, educación y mi primera pasantía.', side: 'negocios', sideTitle: 'Negocios', sideLead: 'Productos que estoy construyendo en Nobrega.Tech, mi empresa.', inDev: 'en desarrollo' },
+  'pt-br': { since: 'desde', lead: 'Uma seleção do que construí: e-commerce de grande escala para grandes varejistas e atacadistas nos setores de Grocery, Beauty, Fashion e Healthcare, além de ferramentas open-source para quem desenvolve.', cases: 'cases', oss: 'open source', years: 'anos de mercado', brands: 'grandes marcas', repos: 'projetos abertos', stars: 'estrelas no GitHub', more: 'Ver tudo no GitHub', talk: 'Quer conversar sobre um projeto?', about: 'Conheça minha trajetória', readCase: 'Ler o case', scale: 'em escala', portals: 'Portais', portalsMarker: 'digitais', moreCases: 'Outras experiências', moreLead: 'O primeiro estágio.', side: 'negócios', sideTitle: 'Negócios', sideLead: 'Produtos que estou construindo na Nobrega.Tech, minha empresa.', inDev: 'em desenvolvimento' },
+  en: { since: 'since', lead: 'A selection of what I have built: large-scale e-commerce for major retailers and wholesalers in grocery, beauty, fashion, and healthcare, plus open-source tools for developers.', cases: 'case studies', oss: 'open source', years: 'years in the industry', brands: 'major brands', repos: 'open projects', stars: 'GitHub stars', more: 'See everything on GitHub', talk: 'Want to talk about a project?', about: 'See my journey', readCase: 'Read the case study', scale: 'at scale', portals: 'Digital', portalsMarker: 'portals', moreCases: 'Other experiences', moreLead: 'My first internship.', side: 'business', sideTitle: 'Business', sideLead: 'Products I am building at Nobrega.Tech, my company.', inDev: 'in development' },
+  es: { since: 'desde', lead: 'Una selección de lo que construí: e-commerce a gran escala para grandes minoristas y mayoristas en los sectores de Grocery, Beauty, Fashion y Healthcare, además de herramientas open source para quienes desarrollan.', cases: 'casos', oss: 'open source', years: 'años en el mercado', brands: 'grandes marcas', repos: 'proyectos abiertos', stars: 'estrellas en GitHub', more: 'Ver todo en GitHub', talk: '¿Quieres conversar sobre un proyecto?', about: 'Conoce mi trayectoria', readCase: 'Leer el caso', scale: 'a gran escala', portals: 'Portales', portalsMarker: 'digitales', moreCases: 'Otras experiencias', moreLead: 'Mi primera pasantía.', side: 'negocios', sideTitle: 'Negocios', sideLead: 'Productos que estoy construyendo en Nobrega.Tech, mi empresa.', inDev: 'en desarrollo' },
 } satisfies Record<Locale, Record<string, string>>)[locale];
+const { years, since } = career(about[locale].jobs);
+// Desenho de cada case no espaço vazio do card: um ícone principal e outro de apoio
+const caseArt: Record<string, [string, string]> = {
+  'grupo-carrefour': ['icon-[lucide--shopping-cart]', 'icon-[lucide--credit-card]'],
+  corebiz: ['icon-[lucide--layers]', 'icon-[lucide--server]'],
+  enext: ['icon-[lucide--blocks]', 'icon-[lucide--paint-roller]'],
+  ig: ['icon-[lucide--party-popper]', 'icon-[lucide--newspaper]'],
+  viewit: ['icon-[lucide--smartphone]', 'icon-[lucide--monitor-smartphone]'],
+  'escola-direta': ['icon-[lucide--school]', 'icon-[lucide--messages-square]'],
+  fecap: ['icon-[lucide--briefcase-business]', 'icon-[lucide--user-check]'],
+  stefanini: ['icon-[lucide--landmark]', 'icon-[lucide--refresh-cw]'],
+};
+const defaultArt: [string, string] = ['icon-[lucide--store]', 'icon-[lucide--code-xml]'];
+const groups = [
+  { id: 'cases-heading', n: '01', title: 'E-commerce', marker: l.scale, items: work },
+  { id: 'portals-heading', n: '02', title: l.portals, marker: l.portalsMarker, items: portals },
+].filter((g) => g.items.length > 0);
 const stats = [
-  { value: String(career(about[locale].jobs).years), label: l.years },
-  { value: '8+', label: l.brands },
-  { value: String(oss.length), label: l.repos },
-  { value: `★ ${stars}`, label: l.stars },
+  { value: '8+', label: l.brands, icon: 'icon-[lucide--store]', href: '#cases-heading', desc: l.cases },
+  { value: String(oss.length), label: l.repos, icon: 'icon-[lucide--folder-git-2]', href: '#oss-heading', desc: l.oss },
+  { value: String(stars), label: l.stars, icon: 'icon-[lucide--star]', href: 'https://github.com/ganobrega', desc: 'GitHub' },
 ];
 ---
 <BaseLayout title={t.work} description={l.lead} pageType="CollectionPage">
@@ -33,27 +57,57 @@ const stats = [
       <h1 class="text-6xl leading-[.9] font-extrabold tracking-[-0.06em] sm:text-8xl">{t.work}<span class="text-primary">.</span></h1>
       <p class="mt-8 max-w-2xl text-xl leading-snug text-base-content/75 sm:text-2xl">{l.lead}</p>
       <p class="mt-8 text-xl font-bold"><a class="link link-primary link-hover" href={localPath(locale, 'about')}>{t.aboutTitle} <span aria-hidden="true">→</span></a></p>
-      <dl class="mt-12 grid max-w-4xl grid-cols-2 border-t border-l border-base-content/80 sm:grid-cols-4">
-        {stats.map((s) => (
-          <div class="border-r border-b border-base-content/80 bg-base-100/70 p-5">
-            <dt class="font-mono text-xs uppercase tracking-[0.12em] text-base-content/55">{s.label}</dt>
-            <dd class="mt-2 text-4xl font-extrabold tracking-tight">{s.value}</dd>
+      <ul class="slab mt-12 grid max-w-4xl grid-cols-2 gap-px overflow-hidden bg-base-content/80 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <!-- Anos de mercado vem em destaque e leva à trajetória -->
+        <li class="group relative col-span-2 flex flex-col justify-between gap-6 bg-primary p-6 text-primary-content lg:col-span-1">
+          <div class="flex items-start justify-between gap-4">
+            <p class="font-mono text-xs tracking-[0.12em] uppercase opacity-80"><a class="after:absolute after:inset-0" href={localPath(locale, 'about')}>{l.years}</a></p>
+            <div class="stack w-10" aria-hidden="true">
+              {['icon-[lucide--briefcase-business]', 'icon-[lucide--calendar]'].map((icon, j) => (
+                <span class:list={['grid size-10 place-items-center rounded-field border border-primary-content/80', j === 0 ? 'bg-primary-content text-primary' : 'bg-primary']}><span class:list={[icon, 'size-5']}></span></span>
+              ))}
+            </div>
           </div>
+          <div>
+            <p class="text-6xl leading-none font-extrabold tracking-[-0.05em]">{years}</p>
+            <p class="mt-2 font-mono text-xs opacity-80">{l.since} {since} · {t.aboutTitle} <span class="inline-block transition group-hover:translate-x-0.5" aria-hidden="true">→</span></p>
+          </div>
+        </li>
+        {stats.map((s, i) => (
+          <li class:list={['group relative flex flex-col justify-between gap-6 bg-base-100 p-5 transition hover:bg-base-200', stats.length % 2 === 1 && i === stats.length - 1 && 'max-lg:col-span-2']}>
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-mono text-xs tracking-[0.12em] text-base-content/55 uppercase"><a class="after:absolute after:inset-0" href={s.href} rel={s.href.startsWith('#') ? undefined : 'me noopener'}>{s.label}</a></p>
+              <span class="grid size-9 shrink-0 place-items-center rounded-field border border-base-content/80 bg-base-200 transition group-hover:border-primary group-hover:bg-primary group-hover:text-primary-content" aria-hidden="true"><span class:list={[s.icon, 'size-4']}></span></span>
+            </div>
+            <div>
+              <p class="text-5xl leading-none font-extrabold tracking-[-0.05em] transition group-hover:text-primary">{s.value}</p>
+              <p class="mt-2 font-mono text-xs text-base-content/50">{s.desc} <span aria-hidden="true">{s.href.startsWith('#') ? '↓' : '↗'}</span></p>
+            </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </div>
   </section>
 
-  <section class="page-section page-shell" aria-labelledby="cases-heading">
-    <p class="kicker mb-4"><span class="kicker-index">01</span> // {l.cases}</p>
-    <h2 id="cases-heading" class="section-title mb-14">E-commerce <span class="marker">{l.scale}</span></h2>
+  {groups.map((g, gi) => (
+  <section class:list={['page-section page-shell', gi > 0 && 'pt-0']} aria-labelledby={g.id}>
+    <p class="kicker mb-4"><span class="kicker-index">{g.n}</span> // {l.cases}</p>
+    <h2 id={g.id} class="section-title mb-14">{g.title}{g.marker && <> <span class="marker">{g.marker}</span></>}</h2>
     <ol class="space-y-10">
-      {work.map((c, i) => (
+      {g.items.map((c, i) => (
         <li class="slab slab-hover group relative grid overflow-hidden md:grid-cols-[16rem_1fr]">
           <div class:list={['relative flex flex-col justify-between gap-6 border-b border-base-content/80 p-6 md:border-r md:border-b-0', i === 0 ? 'bg-primary text-primary-content' : 'bg-base-200']}>
-            <span class="font-mono text-xs opacity-70">{String(i + 1).padStart(2, '0')} / {String(work.length).padStart(2, '0')}</span>
-            <p class="text-4xl leading-none font-extrabold tracking-[-0.05em]">{c.client}</p>
-            <p class="font-mono text-xs opacity-70">{c.period}<br />{l.at} <a class="relative z-10 underline decoration-current/40 underline-offset-2 hover:opacity-100" href={c.companyUrl} rel="noopener">{c.company}</a></p>
+            <span class="font-mono text-xs opacity-70">{String(i + 1).padStart(2, '0')} / {String(g.items.length).padStart(2, '0')}</span>
+            <div class="relative flex flex-1 items-center py-4" aria-hidden="true">
+              <div class="case-dots absolute inset-0 opacity-25"></div>
+              {(() => { const [main, extra] = caseArt[c.slug] ?? defaultArt; return (
+                <div class="relative">
+                  <span class:list={['grid size-20 place-items-center rounded-field border-2 border-current shadow-[4px_4px_0_0_currentColor] transition group-hover:-translate-y-0.5', i === 0 ? 'bg-primary-content text-primary' : 'bg-base-100']}><span class:list={[main, 'size-10']}></span></span>
+                  <span class:list={['absolute -right-6 -bottom-4 grid size-11 place-items-center rounded-field border-2 border-current transition group-hover:translate-x-0.5', i === 0 ? 'bg-primary' : 'bg-primary text-primary-content border-base-content']}><span class:list={[extra, 'size-5']}></span></span>
+                </div>
+              ); })()}
+            </div>
+            <p class="text-3xl leading-none font-extrabold tracking-[-0.05em]">{c.period}</p>
           </div>
           <div class="space-y-4 p-6 sm:p-8">
             <h3 class="text-3xl leading-tight font-bold tracking-tight"><a class="after:absolute after:inset-0 group-hover:text-primary" href={localPath(locale, `xp/${c.slug}`)}>{c.title}</a></h3>
@@ -70,14 +124,14 @@ const stats = [
       ))}
     </ol>
 
-    {more.length > 0 && (
+    {gi === groups.length - 1 && more.length > 0 && (
       <div class="mt-20">
         <h3 id="more-cases-heading" class="text-3xl font-bold tracking-tight">{l.moreCases}</h3>
         <p class="mt-2 mb-8 text-base-content/65">{l.moreLead}</p>
         <ul class="grid gap-6 sm:grid-cols-2">
           {more.map((c) => (
             <li class="slab slab-hover group relative flex flex-col gap-3 p-6">
-              <p class="flex items-baseline justify-between gap-3 font-mono text-xs text-base-content/55"><span>{c.client}</span><span>{c.period}</span></p>
+              <p class="font-mono text-xs text-base-content/55">{c.period}</p>
               <h4 class="text-xl leading-tight font-bold"><a class="after:absolute after:inset-0 group-hover:text-primary" href={localPath(locale, `xp/${c.slug}`)}>{c.title}</a></h4>
               <p class="text-base-content/70">{c.summary}</p>
               <ul class="mt-auto flex flex-wrap gap-1.5 pt-2" aria-label="Stack">{c.stack.slice(0, 5).map((s) => <li class="badge badge-outline badge-sm font-mono">{s}</li>)}</ul>
@@ -87,21 +141,22 @@ const stats = [
       </div>
     )}
   </section>
+  ))}
 
   <section class="page-section border-y border-base-300 bg-base-200" aria-labelledby="oss-heading">
     <div class="page-shell">
       <div class="mb-12 flex flex-wrap items-end justify-between gap-4">
-        <div><p class="kicker mb-4"><span class="kicker-index">02</span> // {l.oss}</p><h2 id="oss-heading" class="section-title">{t.selectedWork}</h2></div>
+        <div><p class="kicker mb-4"><span class="kicker-index">03</span> // {l.oss}</p><h2 id="oss-heading" class="section-title">{t.selectedWork}</h2></div>
         <a class="link font-mono text-sm decoration-primary underline-offset-4 hover:text-primary" href="https://github.com/ganobrega" rel="me noopener"><span class="icon-[simple-icons--github] size-4 align-[-3px]" aria-hidden="true"></span> {l.more} ↗</a>
       </div>
-      <ProjectFilter detailsBase={localPath(locale, 'portfolio')} client:visible projects={oss} allLabel={t.filterAll} openLabel={t.openProject} emptyLabel={t.empty} productionLabel={t.production} experimentalLabel={t.experimental} newLabel={t.newBadge} />
+      <ProjectFilter detailsBase={localPath(locale, 'portfolio')} projects={oss} filter={false} allLabel={t.filterAll} openLabel={t.openProject} emptyLabel={t.empty} productionLabel={t.production} experimentalLabel={t.experimental} newLabel={t.newBadge} />
     </div>
   </section>
 
   <section class="page-section page-shell" aria-labelledby="side-heading">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p class="kicker mb-4"><span class="kicker-index">03</span> // {l.side}</p>
+        <p class="kicker mb-4"><span class="kicker-index">04</span> // {l.side}</p>
         <h2 id="side-heading" class="section-title">{l.sideTitle}</h2>
         <p class="mt-3 max-w-2xl text-base-content/65">{l.sideLead}</p>
       </div>
@@ -125,3 +180,11 @@ const stats = [
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .case-dots {
+    background-image: radial-gradient(currentColor 1px, transparent 1px);
+    background-size: 14px 14px;
+    mask-image: radial-gradient(ellipse 70% 70% at 35% 50%, #000 30%, transparent 75%);
+  }
+</style>

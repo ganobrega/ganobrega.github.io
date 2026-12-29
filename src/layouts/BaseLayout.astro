@@ -23,13 +23,15 @@ const knowledge = buildKnowledge(locale);
 const chatT = chatLabels[locale];
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const links = [
+  { href: localPath(locale), label: ({ 'pt-br': 'início', en: 'home', es: 'inicio' })[locale] },
+  { href: localPath(locale, 'about'), label: t.about.toLowerCase() },
   { href: localPath(locale, 'portfolio'), label: t.work.toLowerCase() },
   { href: localPath(locale, 'blog'), label: 'blog' },
-  { href: localPath(locale, 'about'), label: t.about.toLowerCase() },
   { href: localPath(locale, 'stats'), label: 'stats' },
   { href: localPath(locale, 'contact'), label: ({ 'pt-br': 'contato', en: 'contact', es: 'contacto' })[locale] },
 ];
-const isActive = (link: { href: string }) => current.startsWith(link.href);
+// O início só fica ativo nele mesmo: todo endereço do idioma começa por ele.
+const isActive = (link: { href: string }) => link.href === localPath(locale) ? current === link.href : current.startsWith(link.href);
 const home = { name: ({ 'pt-br': 'Início', en: 'Home', es: 'Inicio' })[locale], path: localPath(locale) };
 const isHome = current === localPath(locale);
 const schema = pageSchema({

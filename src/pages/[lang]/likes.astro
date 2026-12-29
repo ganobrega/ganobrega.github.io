@@ -1,6 +1,8 @@
 ---
 import likes from '../../data/likes';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import LikeItem from '../../components/LikeItem.astro';
+import SlabSection from '../../components/SlabSection.astro';
 import { locales, type Locale } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map((lang) => ({ params: { lang } })); }
 const l = likes[Astro.params.lang as Locale];
@@ -15,21 +17,29 @@ const l = likes[Astro.params.lang as Locale];
     </div>
   </section>
 
-  <div class="page-shell gap-x-14 py-12 md:columns-2 lg:py-16">
-      {l.groups.map((group) => (
-        <section class="mb-12 break-inside-avoid">
-          <h2 class="kicker flex items-center gap-2 border-b border-base-content/80 pb-4 text-sm"><span class:list={[group.icon, 'size-4 text-primary']} aria-hidden="true"></span>{group.title}</h2>{group.lead && <p class="mt-5 text-base-content/70">{group.lead}</p>}
-          <ul>
-            {group.items.map((item) => (
-              <li class:list={['relative border-b border-base-content/15 last:border-b-0', item.text ? 'py-7' : 'py-4', item.url && 'group']}>
-                <h3 class="flex items-center gap-3 text-4xl leading-none font-extrabold tracking-[-0.04em] transition group-hover:text-primary">{item.icon && <span class="flex shrink-0 gap-1.5" aria-hidden="true">{[item.icon].flat().map((icon) => <span class:list={[icon, 'size-8 text-primary']}></span>)}</span>}
-                  {item.url ? <a class="after:absolute after:inset-0" href={item.url} rel="noopener">{item.name}</a> : item.name}{item.flag && <span class:list={[item.flag, 'size-6 shrink-0']} aria-hidden="true"></span>}
-                </h3>
-                {item.text && <p class="mt-3 text-base-content/70">{item.text}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+  <div class="page-shell gap-x-10 py-12 md:columns-2 lg:py-16">
+    {l.groups.map((group, i) => {
+      const items = group.sections ? group.sections.flatMap((section) => section.items) : group.items;
+      // O baralho do cabeçalho: um ícone por item, sem repetir, até três.
+      const deck = [...new Set(items.map((item) => [item.icon].flat()[0]).filter((icon): icon is string => !!icon))];
+      const chips = items.every((item) => !item.text);
+      return (
+        <SlabSection class="mb-10 break-inside-avoid" id={`likes-${i}`} index={i + 1} total={l.groups.length} title={group.title} icon={group.icon} deck={deck} bodyClass="px-6 pt-2 pb-4">
+            {group.lead && <p class="mt-3 text-sm text-base-content/70">{group.lead}</p>}
+            {group.sections ? group.sections.map((section) => (
+              <>
+                <h3 class="divider divider-start mt-5 mb-1 font-mono text-xs tracking-[0.18em] text-base-content/60 uppercase">{section.title}</h3>
+                <ul>{section.items.map((item) => <LikeItem item={item} nested />)}</ul>
+              </>
+            )) : chips ? (
+              <ul class="flex flex-wrap gap-2 py-4">
+                {group.items.map((item) => (
+                  <li class="badge badge-outline badge-lg gap-2 font-semibold">{item.icon && [item.icon].flat().map((icon) => <span class:list={[icon, 'size-4']} aria-hidden="true"></span>)}{item.name}</li>
+                ))}
+              </ul>
+            ) : <ul>{group.items.map((item) => <LikeItem item={item} />)}</ul>}
+        </SlabSection>
+      );
+    })}
   </div>
 </BaseLayout>
