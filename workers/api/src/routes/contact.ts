@@ -2,6 +2,7 @@ import { contactRequestSchema, type ContactResponse } from '@ganobrega/shared';
 import { Hono } from 'hono';
 import type { Env } from '../env';
 import { requireAdmin } from '../middleware/admin';
+import { requestLogger } from '../middleware/logger';
 import { requireSiteOrigin } from '../middleware/origin';
 import { createContactService } from '../services/contact.service';
 import { visitorFrom } from '../services/visitor.service';
@@ -12,6 +13,11 @@ contact.post('/', requireSiteOrigin, async (c) => {
   const parsed = contactRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json<ContactResponse>({ ok: false, error: 'invalid' }, 400);
   const result = await createContactService(c.var.db).submit(parsed.data, visitorFrom(c.req.raw));
+  requestLogger(c)[result === 'rate_limited' ? 'warn' : 'info']('contact message processed', {
+    result,
+    subject: parsed.data.subject,
+    locale: parsed.data.locale,
+  });
   if (result === 'rate_limited') return c.json<ContactResponse>({ ok: false, error: 'rate_limited' }, 429);
   return c.json<ContactResponse>({ ok: true }, 201);
 });

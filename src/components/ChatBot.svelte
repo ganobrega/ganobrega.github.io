@@ -34,19 +34,29 @@
     const history = s.messages.slice(-6);
     s.add({ role: 'user', content: question });
     s.setThinking(true);
+    // Só metadados: o texto da pergunta não vai para o PostHog.
+    window.posthog?.capture('chat_question_asked', {
+      input_method: labels.suggestions.includes(question) ? 'suggestion' : 'typed',
+      question_length: question.length,
+      engine: s.engine ?? 'local',
+      locale,
+    });
     const id = s.add({ role: 'assistant', content: '', engine: s.engine ?? 'local' });
     await scrollDown();
     try {
       engine ??= await pickEngine(knowledge, locale);
       let answer: string;
+      // Um trace por pergunta, uma sessão por conversa. A resposta já tem um id único por turno.
+      const ids = { sessionId: s.conversationId, traceId: `${s.conversationId}:${id}` };
       try {
-        answer = await engine.ask(question, history, (partial) => { chatStore.getState().update(id, partial); scrollDown(); });
+        answer = await engine.ask(question, history, (partial) => { chatStore.getState().update(id, partial); scrollDown(); }, ids);
       } catch {
         // IA do navegador ou API falhou (idioma não suportado, rede…): cai para a busca local.
         answer = await engine.fallback(question, history, () => {});
       }
       chatStore.getState().update(id, answer || labels.error);
     } catch {
+      window.posthog?.capture('chat_answer_failed', { engine: s.engine ?? 'local', locale });
       chatStore.getState().update(id, labels.error);
     } finally {
       chatStore.getState().setThinking(false);

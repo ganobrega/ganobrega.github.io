@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import PostHog from '../components/posthog.astro';
 import { brokenLogo, logoColumns } from '../lib/broken-logo';
 import { locales, localPath, ui } from '../lib/i18n';
 import '../styles/global.css';
@@ -31,6 +32,7 @@ const copy = {
       const saved = localStorage.getItem('theme');
       document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
     </script>
+    <PostHog />
   </head>
   <body class="overflow-x-clip">
     <main class="page-shell flex min-h-dvh flex-col justify-center gap-10 py-12 sm:gap-14">

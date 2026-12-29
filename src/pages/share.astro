@@ -112,6 +112,7 @@ const profiles = [
         await navigator.clipboard.writeText(url);
         button.dataset.copied = '';
         text.textContent = button.dataset.done!;
+        window.posthog?.capture('share_link_copied', { locale: document.documentElement.lang });
       } catch {
         // Navegador sem permissão para copiar: mostra o endereço, para copiar à mão.
         text.textContent = url;

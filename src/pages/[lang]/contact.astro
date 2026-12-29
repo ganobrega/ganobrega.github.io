@@ -146,6 +146,8 @@ const channels = [
           const subject = form.querySelector<HTMLSelectElement>('select[name="subject"]')!.selectedOptions[0].text;
           const text = `${greeting} ${data.name.trim()}.\n${about}: ${subject}\n\n${data.message.trim()}\n\n${data.reply.trim()}`;
           window.open(`${whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+          window.posthog?.capture('contact_form_submitted', { channel: 'whatsapp', subject: data.subject, locale });
+          window.posthog?.logger?.info('contact message handed to whatsapp', { subject: data.subject, locale });
           return;
         }
 
@@ -161,11 +163,16 @@ const channels = [
           if (body?.ok) {
             form.reset();
             show('sent', true);
+            window.posthog?.capture('contact_form_submitted', { channel: 'api', subject: data.subject, locale });
           } else {
             show(body?.error ?? 'failed');
+            window.posthog?.capture('contact_form_failed', { reason: body?.error ?? 'failed', subject: data.subject, locale });
+            window.posthog?.logger?.warn('contact api rejected message', { status: res.status, reason: body?.error ?? 'failed' });
           }
         } catch {
           show('failed');
+          window.posthog?.capture('contact_form_failed', { reason: 'network', subject: data.subject, locale });
+          window.posthog?.logger?.warn('contact api unreachable', { locale });
         } finally {
           button.disabled = false;
           label.textContent = messages.send;

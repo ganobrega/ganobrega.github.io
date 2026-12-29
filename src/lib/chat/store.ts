@@ -19,6 +19,8 @@ export const Question = z.string().trim().min(2).max(500);
 export const ApiReply = z.object({ reply: z.string().min(1) });
 
 type ChatState = {
+  /** Agrupa os turnos de uma conversa no PostHog AI Observability ($ai_session_id). */
+  conversationId: string;
   messages: Message[];
   thinking: boolean;
   engine: Engine | null;
@@ -32,7 +34,10 @@ type ChatState = {
 let seq = 0;
 const nextId = () => `m${Date.now().toString(36)}${(seq++).toString(36)}`;
 
+const newConversationId = () => globalThis.crypto?.randomUUID?.() ?? nextId();
+
 export const chatStore = createStore<ChatState>()((set) => ({
+  conversationId: newConversationId(),
   messages: [],
   thinking: false,
   engine: null,
@@ -44,7 +49,7 @@ export const chatStore = createStore<ChatState>()((set) => ({
   update: (id, content) => set((s) => ({ messages: s.messages.map((m) => (m.id === id ? { ...m, content } : m)) })),
   setThinking: (thinking) => set({ thinking }),
   setEngine: (engine) => set({ engine }),
-  reset: () => set({ messages: [], thinking: false }),
+  reset: () => set({ conversationId: newConversationId(), messages: [], thinking: false }),
 }));
 
 /** Adaptador para o contrato de store do Svelte ($chat no componente). */

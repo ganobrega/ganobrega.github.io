@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import ChatBot from '../components/ChatBot.svelte';
+import PostHog from '../components/posthog.astro';
 import SectionNav from '../components/SectionNav.astro';
 import ThemeToggle from '../components/ThemeToggle.svelte';
 import { privacy, terms } from '../data/legal';
@@ -101,6 +102,7 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
       document.documentElement.dataset.theme = ['papel', 'tinta'].includes(saved) ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'tinta' : 'papel');
     </script>
     <script type="application/ld+json" set:html={toJsonLd(schema)} />
+    <PostHog />
   </head>
   <body>
     <a class="btn btn-primary fixed -top-20 left-4 z-50 focus:top-4" href="#content">{t.skip}</a>
@@ -181,6 +183,8 @@ const footerGroups: { title: string; links: FooterLink[] }[] = [
 </html>
 
 <script>
+  import { trackInteractions } from '../lib/analytics';
   import { countVisit } from '../lib/views';
   countVisit();
+  trackInteractions();
 </script>

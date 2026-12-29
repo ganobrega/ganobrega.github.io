@@ -23,10 +23,16 @@
     applyDim();
   });
 
+  function print() {
+    window.posthog?.capture('resume_print_clicked');
+    window.print();
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
       state = 'success';
+      window.posthog?.capture('resume_copied');
     } catch {
       state = 'error';
     }
@@ -43,7 +49,7 @@
       {#if dimmed}<span class="icon-[lucide--sun] size-4" aria-hidden="true"></span>{labels.undim}{:else}<span class="icon-[lucide--sun-dim] size-4" aria-hidden="true"></span>{labels.dim}{/if}
     </button>
     <button type="button" class="btn btn-sm btn-outline max-sm:px-2" on:click={copy}><span class="icon-[lucide--copy] size-4" aria-hidden="true"></span>{labels.copy}</button>
-    <button type="button" class="btn btn-sm btn-primary max-sm:order-first max-sm:col-span-2" on:click={() => window.print()}><span class="icon-[lucide--printer] size-4" aria-hidden="true"></span>{labels.print}</button>
+    <button type="button" class="btn btn-sm btn-primary max-sm:order-first max-sm:col-span-2" on:click={print}><span class="icon-[lucide--printer] size-4" aria-hidden="true"></span>{labels.print}</button>
   </div>
   {#if state !== 'idle'}
     <p class="w-full font-mono text-xs" class:text-success={state === 'success'} class:text-error={state === 'error'} role="status">

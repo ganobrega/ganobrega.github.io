@@ -2,7 +2,40 @@ import type { Knowledge } from './knowledge';
 import { ApiReply, type Engine, type Message } from './store';
 
 type Locale = 'pt-br' | 'en' | 'es';
-type Ask = (question: string, history: Message[], onDelta: (text: string) => void) => Promise<string>;
+type TraceIds = { sessionId: string; traceId: string };
+type Ask = (question: string, history: Message[], onDelta: (text: string) => void, ids?: TraceIds) => Promise<string>;
+
+// ---------- PostHog AI Observability (captura manual) ----------
+
+// Só metadados: a conversa fica no aparelho do visitante (ver src/data/legal.ts), então
+// $ai_input e $ai_output_choices não são enviados. O erro vai sem mensagem livre, só o nome ou o status HTTP.
+function observed(ask: Ask, model: Record<string, unknown>): Ask {
+  return async (question, history, onDelta, ids) => {
+    const start = performance.now();
+    let firstToken: number | undefined;
+    const capture = (result: Record<string, unknown>) =>
+      window.posthog?.capture('$ai_generation', {
+        $ai_session_id: ids?.sessionId,
+        $ai_trace_id: ids?.traceId,
+        $ai_span_name: 'chat_answer',
+        $ai_latency: (performance.now() - start) / 1000,
+        ...model,
+        ...result,
+      });
+    try {
+      const answer = await ask(question, history, (partial) => {
+        firstToken ??= (performance.now() - start) / 1000;
+        onDelta(partial);
+      });
+      capture({ $ai_is_error: false, $ai_time_to_first_token: firstToken });
+      return answer;
+    } catch (error) {
+      const { name, message } = error instanceof Error ? error : new Error();
+      capture({ $ai_is_error: true, $ai_error: message.startsWith('HTTP ') ? message : name });
+      throw error;
+    }
+  };
+}
 
 // ---------- 1. IA do navegador (Chrome Prompt API / Gemini Nano, on-device) ----------
 
@@ -129,8 +162,13 @@ function local(k: Knowledge, locale: Locale): Ask {
 export async function pickEngine(k: Knowledge, locale: Locale): Promise<{ engine: Engine; ask: Ask; fallback: Ask }> {
   const fallback = local(k, locale);
   const browser = await browserAi(k, locale);
-  if (browser) return { engine: 'browser-ai', ask: browser, fallback };
+  if (browser) {
+    // Modelo no próprio aparelho: sem custo por token.
+    const ask = observed(browser, { $ai_provider: 'google', $ai_model: 'gemini-nano', $ai_stream: true, $ai_total_cost_usd: 0 });
+    return { engine: 'browser-ai', ask, fallback };
+  }
   const remote = api(k, locale);
-  if (remote) return { engine: 'api', ask: remote, fallback };
+  // O endpoint só devolve o texto da resposta: modelo e provedor não são conhecidos aqui.
+  if (remote) return { engine: 'api', ask: observed(remote, { $ai_provider: 'unknown', $ai_model: 'unknown', $ai_stream: false }), fallback };
   return { engine: 'local', ask: fallback, fallback };
 }

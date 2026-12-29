@@ -92,7 +92,7 @@ const stack = ['TypeScript', 'React', 'React Native', 'Next.js', 'Node.js', 'VTE
       mark();
       (await motion()).setFlip(card, 0);
     });
-    button.addEventListener('click', () => { dialog.showModal(); void motion(); });
+    button.addEventListener('click', () => { dialog.showModal(); window.posthog?.capture('business_card_opened'); void motion(); });
     // Clique fora do cartão: o alvo é o próprio dialog, porque o fundo faz parte dele.
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   });

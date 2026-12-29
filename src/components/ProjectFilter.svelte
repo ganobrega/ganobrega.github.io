@@ -15,15 +15,20 @@
   let active = 'all';
   $: categories = [...new Set(projects.map((project) => project.category))];
   $: visible = active === 'all' ? projects : projects.filter((project) => project.category === active);
+  function select(category: string) {
+    if (category === active) return;
+    active = category;
+    window.posthog?.capture('project_category_filtered', { category });
+  }
   const monogram = (title: string) => title.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase();
 </script>
 
 <div>
   {#if filter}
     <div class="mb-8 flex flex-wrap gap-2" aria-label="Project categories">
-      <button class="btn btn-sm rounded-full font-mono" class:btn-neutral={active === 'all'} class:btn-ghost={active !== 'all'} aria-pressed={active === 'all'} on:click={() => active = 'all'}>{allLabel} <span class="opacity-50">{projects.length}</span></button>
+      <button class="btn btn-sm rounded-full font-mono" class:btn-neutral={active === 'all'} class:btn-ghost={active !== 'all'} aria-pressed={active === 'all'} on:click={() => select('all')}>{allLabel} <span class="opacity-50">{projects.length}</span></button>
       {#each categories as category}
-        <button class="btn btn-sm rounded-full font-mono" class:btn-neutral={active === category} class:btn-ghost={active !== category} aria-pressed={active === category} on:click={() => active = category}>{category} <span class="opacity-50">{projects.filter((p) => p.category === category).length}</span></button>
+        <button class="btn btn-sm rounded-full font-mono" class:btn-neutral={active === category} class:btn-ghost={active !== category} aria-pressed={active === category} on:click={() => select(category)}>{category} <span class="opacity-50">{projects.filter((p) => p.category === category).length}</span></button>
       {/each}
     </div>
   {/if}
